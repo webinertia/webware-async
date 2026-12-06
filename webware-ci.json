@@ -1,0 +1,7 @@
+{
+  "php_versions": [
+    "8.6"
+  ],
+  "run_integration": false,
+  "composer_options": "--ignore-platform-req=ext-true_async --ignore-platform-req=ext-true_async_server"
+}
