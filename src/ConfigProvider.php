@@ -2,70 +2,47 @@
 
 declare(strict_types=1);
 
-namespace Mezzio\Async;
+namespace Webware\Async;
 
-use Laminas\HttpHandlerRunner\RequestHandlerRunnerInterface;
-use Mezzio\Async\HotCodeReload\Watcher;
-use Mezzio\Async\HotCodeReload\WatcherFactory;
-use Mezzio\Async\Http\RequestParser;
-use Mezzio\Async\Http\ResponseEmitter;
-use Mezzio\Async\Http\Server;
-use Mezzio\Async\Http\ServerFactory;
-use Mezzio\Async\Http\ServerRequestFactory;
-use Mezzio\Async\Http\StaticFileHandler;
-use Mezzio\Async\Log\LoggerDelegator;
-use Mezzio\Async\Runner\AsyncRunner;
-use Mezzio\Async\Runner\AsyncRunnerFactory;
-use Psr\Log\LoggerInterface;
-
-use const PHP_SAPI;
-
+/**
+ * Default configuration for the TrueAsync server integration.
+ */
 final class ConfigProvider
 {
-    public function __invoke(): array
-    {
-        $config = PHP_SAPI === 'cli'
-            ? ['dependencies' => $this->getDependencies()]
-            : [];
-
-        $config['mezzio-async'] = $this->getDefaultConfig();
-
-        return $config;
-    }
-
-    public function getDependencies(): array
+    /**
+     * @return array<string, mixed>
+     */
+    public function getDefaultConfig(): array
     {
         return [
-            'delegators' => [
-                LoggerInterface::class => [
-                    LoggerDelegator::class,
+            'http-server' => [
+                'host'                   => '0.0.0.0',
+                'port'                   => 8080,
+                'workers'                => 'auto',
+                'scheme'                 => 'http',
+                'keep_alive_timeout'     => 30,
+                'shutdown_timeout'       => 10,
+                'max_body_size'          => 10_485_760,
+                'backpressure_target_ms' => 20,
+                'hot_reload'             => [
+                    'enabled'     => false,
+                    'paths'       => ['src', 'config'],
+                    'extensions'  => ['php'],
+                    'debounce_ms' => 300,
+                    'max_hold_ms' => 2_000,
                 ],
-            ],
-            'factories' => [
-                AsyncRunner::class          => AsyncRunnerFactory::class,
-                RequestParser::class        => \Mezzio\Async\Http\RequestParserFactory::class,
-                ResponseEmitter::class      => \Mezzio\Async\Http\ResponseEmitterFactory::class,
-                Server::class               => ServerFactory::class,
-                ServerRequestFactory::class => \Mezzio\Async\Http\ServerRequestFactoryFactory::class,
-                StaticFileHandler::class    => \Mezzio\Async\Http\StaticFileHandlerFactory::class,
-                Watcher::class              => WatcherFactory::class,
-            ],
-            'aliases' => [
-                RequestHandlerRunnerInterface::class => AsyncRunner::class,
+                'static'                 => [],
             ],
         ];
     }
 
-    public function getDefaultConfig(): array
+    /**
+     * @return array{webware-async: array<string, mixed>}
+     */
+    public function __invoke(): array
     {
         return [
-            'host' => '0.0.0.0',
-            'port' => 8080,
-            'hot-reload' => [
-                'enabled'   => false,
-                'paths'     => ['src', 'config'],
-                'recursive' => true,
-            ],
+            'webware-async' => $this->getDefaultConfig(),
         ];
     }
 }
