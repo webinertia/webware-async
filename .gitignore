@@ -1,0 +1,5 @@
+/.phpunit.cache
+/coverage/
+/coverage.txt
+/vendor/
+/mago-results.txt
