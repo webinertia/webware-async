@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Webware\Async;
 
+use Webware\Async\Console\AsyncStartCommand;
+use Webware\Async\Console\Container\AsyncStartCommandFactory;
+
 /**
  * Default configuration for the TrueAsync server integration.
  */
@@ -37,12 +40,28 @@ final class ConfigProvider
     }
 
     /**
-     * @return array{webware-async: array<string, mixed>}
+     * @return array{factories: array<class-string, class-string>}
+     */
+    public function getDependencies(): array
+    {
+        return [
+            'factories' => [
+                AsyncStartCommand::class => AsyncStartCommandFactory::class,
+            ],
+        ];
+    }
+
+    /**
+     * @return array{
+     *     webware-async: array<string, mixed>,
+     *     dependencies: array{factories: array<class-string, class-string>}
+     * }
      */
     public function __invoke(): array
     {
         return [
             'webware-async' => $this->getDefaultConfig(),
+            'dependencies'  => $this->getDependencies(),
         ];
     }
 }

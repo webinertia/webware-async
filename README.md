@@ -78,6 +78,8 @@ bootloader for each worker thread.
 ## What this package owns
 
 - `AsyncServerInitializer`, which configures and starts the extension server
+- `Console\AsyncStartCommand`, the `async:start` command
+- `AsyncHandlerFactoryInterface`, which the host application binds to its application bootstrap
 - `PsrRequestFactory`, which maps `TrueAsync\HttpRequest` to a PSR-7 request
 - `PsrResponseEmitter`, which maps a PSR-7 response to `TrueAsync\HttpResponse`
 - `UploadedFileAdapter`, which maps extension uploads to PSR-7 uploads
