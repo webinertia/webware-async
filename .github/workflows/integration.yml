@@ -37,3 +37,10 @@ jobs:
 
       - name: Integration tests
         run: composer test-integration
+
+      - name: Diagnose
+        if: failure()
+        run: |
+          pwd
+          ls -la
+          vendor/bin/phpunit --no-coverage --configuration phpunit.xml.dist --testsuite "integration test" || true
