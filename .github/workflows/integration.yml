@@ -16,10 +16,9 @@ jobs:
     container:
       image: trueasync/php-true-async:1.1.0-php8.6
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Install Composer
+      # git must exist before checkout, otherwise the action downloads an archive and the
+      # export-ignore rules in .gitattributes drop test/ and the PHPUnit config.
+      - name: Install git and Composer
         run: |
           set -eux
           apt-get update
@@ -27,6 +26,9 @@ jobs:
           php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
           php composer-setup.php --install-dir=/usr/local/bin --filename=composer
           rm composer-setup.php
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Assert extensions
         run: |
@@ -37,10 +39,3 @@ jobs:
 
       - name: Integration tests
         run: composer test-integration
-
-      - name: Diagnose
-        if: failure()
-        run: |
-          pwd
-          ls -la
-          vendor/bin/phpunit --no-coverage --configuration phpunit.xml.dist --testsuite "integration test" || true
