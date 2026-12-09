@@ -45,4 +45,14 @@ final class ConfigProviderTest extends TestCase
             $config['dependencies']['factories'][AsyncStartCommand::class],
         );
     }
+
+    #[Test]
+    public function exposesTheDefaultsAndDependenciesPublicly(): void
+    {
+        $provider = new ConfigProvider();
+        $config   = $provider();
+
+        static::assertSame($config['webware-async'], $provider->getDefaultConfig());
+        static::assertSame($config['dependencies'], $provider->getDependencies());
+    }
 }
