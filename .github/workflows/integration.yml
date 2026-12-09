@@ -1,0 +1,38 @@
+name: Integration
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "[0-9]+.[0-9]+.x"
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Integration (TrueAsync)
+    runs-on: ubuntu-latest
+    container:
+      image: trueasync/php-true-async:1.1.0-php8.6
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install Composer
+        run: |
+          set -eux
+          apt-get update
+          apt-get install --no-install-recommends --yes git unzip
+          php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+          php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+          rm composer-setup.php
+
+      - name: Assert extensions
+        run: php -r 'foreach (["true_async", "true_async_server"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, "Missing extension: $e\n"); exit(1); } }'
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Integration tests
+        run: composer test-integration

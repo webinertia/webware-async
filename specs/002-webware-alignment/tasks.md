@@ -6,8 +6,7 @@ Each copy task names the preset `artifacts/` file it copies. Package parameters 
 
 ## Phase 1: composer.json
 
-- [ ] T001 Raise `require-dev` to `webware/webware-tools ^2.1`. Add `infection/infection ^0.35.0`, `phpbench/phpbench ^1.7`,
-  `roave/backward-compatibility-check ^8.21.0` and `roave/security-advisories`. Keep `php ^8.6`, platform `8.6.0`
+- [X] T001 Raise `require-dev` to `webware/webware-tools ^2.1`. Add `infection/infection ^0.35.0`, `phpbench/phpbench ^1.7` and `roave/security-advisories`. Keep `php ^8.6`, platform `8.6.0`. `roave/backward-compatibility-check` is left out: every release requires PHP `~8.4 || ~8.5`, so it cannot install on 8.6. Add it when a release supports 8.6
 - [ ] T002 Add scripts `test-coverage` and `mutation-test`, and make `test-all` run `test`, `test-integration` and `mutation-test`
 - [ ] T003 Run `composer update` and commit `composer.lock`
 
