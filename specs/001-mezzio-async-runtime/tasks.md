@@ -1,0 +1,116 @@
+---
+
+description: "Task list for the Mezzio async runtime"
+---
+
+# Tasks: Mezzio Async Runtime
+
+**Input**: `specs/001-mezzio-async-runtime/` (spec.md, plan.md, research.md, data-model.md, contracts/)
+
+**Tests**: Required. The shared principles in `webware-tools` set PHPUnit 13 strict mode and Infection at 95.
+
+**Format**: `[ID] [P?] [Story] Description`. `[P]` means a different file with no dependency on an incomplete task.
+
+## Phase 0: Prerequisites (separate specs, not part of this feature)
+
+- [ ] T001 Run the `webware-alignment` preset as its own spec to add `Dockerfile` (with `BASE_IMAGE` set to the TrueAsync image and `REQUIRED_EXTENSIONS` extended, see T043), `compose.yml`, `infection.json5.dist`, `codecov.yml`, `renovate.json`, `phpbench.json.dist`, baselines, `.editorconfig`, `bin/mago.bat`, `.github/copilot-instructions.md`, and `test-coverage`, `mutation-test` composer scripts. Raise `require-dev` to `webware/webware-tools ^2.1` first. The upstream `BASE_IMAGE` change shipped in `webware-tools` 2.1.0 (PR #106), so no local deviation is needed
+- [X] T002 Prototype run in `wslc` on the TrueAsync image against the real `mezzio-bleeding-edge` app (read-only mount). Results are in `research.md` section 3c: 24 observations, 5 of which changed the design (no `routes.php`, closure transfer limits, `ErrorHandler` swallowing cancellation, reload not strictly lossless, host-side edits not reloading on a virtiofs bind mount)
+- [X] T002a Integration test guard that asserts `extension_loaded('true_async_server')` before running. Prototype printed it first, pattern confirmed
+- [ ] T002b Check whether VS Code Dev Containers can drive `wslc` or `wslcd`, and whether a Dev Container restores hot reload for Windows-side saves. Until then the Dev Container recommendation is unverified
+- [X] T003 Clarify session 2026-12-08 resolved the console `require` question (no `require`), FR-004 (standard files only), FR-008 (start, stop, reload, status), FR-012 (Laminas `resetState` pattern) and FR-021 (ErrorHandler delegator). FR-001 (runner override) stays open for T041
+
+## Phase 1: Setup
+
+- [ ] T004 Delete `src/Runtime/`, `src/Console/Container/AsyncStartCommandFactory.php` and the old unit tests. Move salvage candidates (`CookieParser`, `HostHeader`, `UploadedFilesNormalizer`, `UploadedFileAdapter`, `PathResolver`) to their new namespaces
+- [ ] T005 Update `composer.json`: add `webware/webware-event` (PSR-14, owner decision) and `php-standard-library/psl` to `require`; add `webware/webware-console` and `webware/provider-ordering-preprocessor` to `require-dev` and `suggest`; keep `php ^8.6`. `laminas/laminas-httphandlerrunner` is added only if T041 keeps the optional runner. Put `#[LoadAfter(...)]` on `ConfigProvider` for any provider it must override, and read the package's README for the exact use
+- [ ] T006 [P] Create `Exception/` types (`ExceptionInterface`, `ConfigurationException`, `ExtensionNotLoadedException`, `BootstrapException`, `ProcessControlException`)
+
+## Phase 2: Foundation (blocks all stories)
+
+- [ ] T007 Config shape per data-model.md under the `ConfigProvider::HTTP_SERVER` constant, plus constants for the package-only keys. No package-side config classes
+- [ ] T008 `Config\ServerConfigFactory` returning a validated `TrueAsync\HttpServerConfig` from `$config[ConfigProvider::HTTP_SERVER]`. Validation is a pure `Psl\Type` step on the array, unit tested for every invalid value without the extension. Applying the result to the final `HttpServerConfig` is covered by the integration suite
+- [ ] T009 [P] `Server\ServerAdapterInterface` and `Server\TrueAsyncServerAdapter` (the only `new HttpServer`)
+- [ ] T010 Removed: `ServerConfigFactory` (T008) returns the `HttpServerConfig` directly, so no builder is needed
+- [ ] T011 `ConfigProvider` with defaults, CLI-only dependencies, and the `ConsoleInterface::class` commands map
+
+## Phase 3: US1 Zero-change adoption (P1) and US3 Multi-worker boot (P1)
+
+- [ ] T012 [US1] `Launcher\ServerLauncher` and its factory, single-worker path
+- [ ] T013 [US3] `Bootstrap\WorkerBootstrapInterface`, `SkeletonWorkerBootstrap` (container, application, pipeline, then `routes.php` only if it exists), `WorkerState`; closure built without captured objects. This one definition is used by the launcher at `workers = 1` and by every worker at `workers > 1` (FR-003, FR-004)
+- [ ] T014 [US3] Launcher pool path: bootloader wiring, `workers = auto`, `enableReloadOnSignal()`, bootstrap failure exits non-zero (`start()` returned `false`)
+- [ ] T014a [US3] Launcher signal handling for `SIGTERM`, `SIGINT` and `SIGQUIT` through `HttpServer::stop()` (FR-013), with an integration test per signal: idle stop exits 0, an in-flight request finishes, and `SIGQUIT` is handled even though the image default is unhandled by the extension
+- [ ] T015 [US1] Extension check producing `ExtensionNotLoadedException` with an actionable message
+- [ ] T017 [US1] Integration test against two fixtures: a classic Mezzio skeleton with `config/routes.php`, and a route-provider app with no routes file (the Webware shape). Run `php vendor/bin/webware async:start`, assert a routed response from each (SC-001)
+- [ ] T017a [US1] Functional smoke suite shipped with the fixtures (routed page, 404, redirect, POST form body, file upload, cookie round trip) run under the PHP built-in server and under the async server, asserting equal results (SC-002)
+- [ ] T018 [US3] Integration test: `workers = 2` answers from more than one worker, each with a booted container
+- [ ] T018a [US3] Integration test that the registered handler transfers to a pool: a pool start with the real `RequestDispatcher` succeeds, and a deliberately bad handler (a class declared inside it) is rejected at `start()` (FR-022)
+
+## Phase 4: US2 PSR-7 fidelity (P1)
+
+- [ ] T019 [P] [US2] `Http\RequestFactory` using `getRemoteAddress`, `getRemotePort`, `isSecure`, `getCookies`, header values as single entries (the server combines duplicates), no forwarded-header handling
+- [ ] T020 [P] [US2] `Http\ResponseEmitter`: repeated headers, reason phrase, HEAD, 204, 304, chunked body
+- [ ] T021 [US2] `Http\RequestDispatcher` with no `try` of its own: it must not catch `HttpException` or `AsyncCancellation` and must not write a response for a failure (FR-007). It is free of class declarations (FR-022)
+- [ ] T021a [US2] Integration test: a handler that throws, and one that hits a fatal error, each get a 500 from the extension and the next request is answered (SC-004)
+- [ ] T022 [US2] Contract tests for scenarios 1 to 6 of US2 through interface fakes
+- [ ] T023 [US2] Update README: remove the stale "REMOTE_ADDR not available" and scheme limitations; document that forwarded headers are the application's concern
+- [ ] T023a [US2] `Http\ResponseEmitter` must not catch `HttpException` or `AsyncCancellation`; add a test proving cancellation propagates
+- [ ] T023b [US2] Emit with `abort()` when a streamed body fails mid-write; test both buffered and streamed modes. Pick one body mode per response, because mixing them throws
+- [ ] T023c [US2] Implement the `ErrorHandler` delegator (FR-021, clarified option B) and prove it with the real `ErrorHandler` service and a client abort: the listener count seen by an application listener for a 499 disconnect is zero, an ordinary exception is still reported, and the response behaviour is unchanged. If `ErrorHandler` cannot be wrapped without changing the application's listeners, record that and document a filter instead
+
+## Phase 5: US4 Console (P2)
+
+- [ ] T024 [P] [US4] `Process\PidFile` and `Process\Signaller`
+- [ ] T025 [US4] `AsyncStartCommand`, `AsyncStopCommand`, `AsyncReloadCommand`, `AsyncStatusCommand` and factories, exit codes per contracts/console.md, including the single-worker refusal for reload (exit 4) and a pid file written as JSON
+- [ ] T026 [US4] Integration test with `webware-console` installed: commands listed with no extra registration
+
+## Phase 6: US5 Static and US6 Hot reload (P2)
+
+- [ ] T027 [P] [US5] Static mount entries to `StaticHandler` mapping, all policies, unit tested with a fake handler
+- [ ] T028 [P] [US6] Hot reload settings mapping and the `workers = 1` notice
+- [ ] T029 [US5] Integration test: asset served without invoking the pipeline, dotfile refused, missing file falls through
+- [ ] T030 [US6] Integration test: change a watched file, next request serves new code
+
+## Phase 7: US7 Isolation and events (P3), US8 Access log (P3)
+
+- [ ] T031 [P] [US7] `Event\*` value objects dispatched through `webware-event`, and `Listener\Container\` factories. First read `webware-event` for how it registers listeners and whether it works inside a worker thread
+- [ ] T032 [P] [US7] Provisional (owner: revisit when a real service is met). Ship only `Isolation\StatefulServiceInterface` (`resetState(): void`) and the smallest tracker that resets and forgets stateful instances obtained during a request after the response (modelled on `Laminas\View\HelperPluginManager::resetState()`). Do NOT build the configured `service id => method` fallback or a container initializer until a concrete service needs it, and record what that service showed about the right seam. Prove it with one stateful service shared across two requests
+- [ ] T033 [US7] Integration test: concurrent requests, no `Async\request_context()` cross-talk
+- [ ] T034 [US8] Map `log` settings to `setLogSinks()` including an `access` category sink (native OpenTelemetry access log, no PSR-3 class), and test it with one worker and with a pool
+- Deferred, not v1: exposing runtime statistics. `getStats()` works only inside the server process, so a separate `async:status` process cannot read it. Needs a mechanism (for example a signal that makes the server write stats to a file) before it becomes a task
+
+## Phase 8: Polish
+
+- [ ] T036 Docs in `docs/v1/`, published with commondoc like the rest of Webware's documentation (read how a sibling such as `message-bus` lays out its docs and what commondoc expects before writing): intro, how it works, command line, considerations, static resources, hot reload, events, containers, migration from the exploratory API
+- [ ] T037 Parity table from research.md section 5 into the docs
+- [ ] T038 `benchmarks/` script, a `benchmarks/README.md` fixing the scenario, hardware and container limits first, then the SC-003 measurement
+- [ ] T039 Migrate `mezzio-bleeding-edge` to the new package: delete `AsyncApplicationBootstrap` and the binding (proof of SC-001). Separate PR in that repo
+- [ ] T040 Run Mago format, lint, analyze, guard and Infection. Fix findings in source with no baseline additions
+- [ ] T041 Decision gate, after T017 and T018 pass: show the owner `async:start` working, then decide whether to add the optional `Runner\AsyncRequestHandlerRunner` (CLI-only `RequestHandlerRunnerInterface` alias so `public/index.php` starts a single-worker server) or drop it. Record the outcome in `spec.md` FR-001. If kept, add `laminas/laminas-httphandlerrunner` to `composer.json`, restore the provider ordering rule, and amend constitution principle I again. If dropped, remove the optional-runner wording everywhere
+
+## Phase 9: US9 Containers (P2)
+
+- [X] T042 [US9] Build the base-image additions (Composer, git, unzip, Mago) on the TrueAsync image and run `php -m`. Done in the `webware-tools` 2.1.0 work (PR #106): built under `wslc`, extensions intact. The Docker-host and CI half is covered by T046 and T047
+- [ ] T043 [US9] `Dockerfile` copied from the `webware-tools` 2.1.0 preset artifact, unmodified except for the two build argument defaults: `BASE_IMAGE=trueasync/php-true-async:1.1.0-php8.6` and `REQUIRED_EXTENSIONS="intl pcntl zip true_async true_async_server"`. Add `docker/php-dev.ini`. No pcov: the base ships Xdebug, so coverage uses `XDEBUG_MODE=coverage`. Diff the file against the preset artifact and require an empty diff apart from those two lines (this is how the hardened style is kept)
+- [ ] T044 [US9] `compose.yml` with `tooling`, `server`, `integration` profiles, explicit `stop_signal: SIGTERM`, only subset features. Verify `docker compose config` and a desktop-app import
+- [ ] T045 [US9] `docs/v1/containers.md`: per-service `docker run` and `wslc run` equivalents, BYO-image requirements, minimal adopter Dockerfile and compose service, root-user and bind-mount notes, hot-reload mount warning (FR-018, FR-020)
+- [ ] T046 [US9] CI: build the image and run the integration profile on every pull request (SC-007). Values go in `webware-ci.json` only by a recorded spec decision
+- [ ] T047 [US9] Cold-read test: someone with only Docker Compose follows `docs/v1/containers.md` and reaches a served request, then the same with only `wslc`
+
+## Dependencies
+
+```text
+T001 -> T043, T044 (the preset Dockerfile, compose.yml and webware-tools ^2.1)
+T001 -> T040 (Mago, Infection and baselines need the aligned tooling)
+T004, T005, T006 -> T007 onward
+T007 -> T008 -> T010 -> T012
+T009 -> T012
+T012, T013 -> T014 -> T014a, T018, T018a
+T013 -> T025 (pid file mode comes from the launcher)
+T019, T020 -> T021 -> T017, T021a, T017a
+T012, T013, T014 -> T017
+T024 -> T025
+T017, T018 -> T041 (decision gate)
+T002b -> T045 (Dev Container advice in the docs)
+```
+
+MVP: Phases 0 to 4 (US1, US2, US3). Phases 5 to 7 are independently deliverable after that.
