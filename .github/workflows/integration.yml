@@ -29,7 +29,8 @@ jobs:
           rm composer-setup.php
 
       - name: Assert extensions
-        run: php -r 'foreach (["true_async", "true_async_server"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, "Missing extension: $e\n"); exit(1); } }'
+        run: |
+          php -r 'foreach (["true_async", "true_async_server"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, "Missing extension: " . $e . "\n"); exit(1); } }'
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
