@@ -15,6 +15,16 @@ use Webware\Async\Console\Container\AsyncStartCommandFactory;
 final class ConfigProviderTest extends TestCase
 {
     #[Test]
+    public function exposesTheDefaultsAndDependenciesPublicly(): void
+    {
+        $provider = new ConfigProvider();
+        $config   = $provider();
+
+        static::assertSame($config['webware-async'], $provider->getDefaultConfig());
+        static::assertSame($config['dependencies'], $provider->getDependencies());
+    }
+
+    #[Test]
     public function providesTheAsyncServerDefaults(): void
     {
         $config = new ConfigProvider()();
@@ -44,15 +54,5 @@ final class ConfigProviderTest extends TestCase
             AsyncStartCommandFactory::class,
             $config['dependencies']['factories'][AsyncStartCommand::class],
         );
-    }
-
-    #[Test]
-    public function exposesTheDefaultsAndDependenciesPublicly(): void
-    {
-        $provider = new ConfigProvider();
-        $config   = $provider();
-
-        static::assertSame($config['webware-async'], $provider->getDefaultConfig());
-        static::assertSame($config['dependencies'], $provider->getDependencies());
     }
 }
