@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "presets": {
+    "webware-alignment": {
+      "version": "2.1.1",
+      "source": "local",
+      "manifest_hash": "sha256:b7335785a915103694d2ec8b810d65334a4144dc434b32646e5e7709f9262982",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {},
+      "registered_skills": {},
+      "installed_at": "2026-12-09T05:13:39.210264+00:00"
+    }
+  }
+}
