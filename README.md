@@ -1,5 +1,12 @@
 # webware/webware-async
 
+[![PHP Version](https://img.shields.io/packagist/php-v/webware/webware-async)](https://packagist.org/packages/webware/webware-async)
+[![Latest Version](https://img.shields.io/packagist/v/webware/webware-async)](https://packagist.org/packages/webware/webware-async)
+[![License](https://img.shields.io/github/license/webinertia/webware-async)](LICENSE)
+[![Continuous Integration](https://github.com/webinertia/webware-async/actions/workflows/required/webinertia/.github/.github/workflows/continuous-integration.yml/badge.svg)](https://github.com/webinertia/webware-async/actions/workflows/required/webinertia/.github/.github/workflows/continuous-integration.yml)
+[![codecov](https://codecov.io/gh/webinertia/webware-async/graph/badge.svg)](https://codecov.io/gh/webinertia/webware-async)
+[![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Fwebinertia%2Fwebware-async%2F1.0.x)](https://dashboard.stryker-mutator.io/reports/github.com/webinertia/webware-async/1.0.x)
+
 TrueAsync HTTP server integration for Mezzio and Webware applications.
 
 This package does not implement an HTTP server. The server is

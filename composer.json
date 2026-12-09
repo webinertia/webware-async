@@ -31,9 +31,12 @@
         "symfony/console": "^7.4 || ^8.0"
     },
     "require-dev": {
+        "infection/infection": "^0.35.0",
+        "phpbench/phpbench": "^1.7",
         "phpunit/phpunit": "^13.4",
+        "roave/security-advisories": "dev-master",
         "true-async/ide-helper": "^1.0",
-        "webware/webware-tools": "^2.0"
+        "webware/webware-tools": "^2.1"
     },
     "extra": {
         "laminas": {
@@ -66,10 +69,9 @@
     },
     "scripts": {
         "test": "phpunit --no-coverage --colors=always --testsuite \"unit test\"",
+        "test-coverage": "phpunit --colors=always --coverage-clover clover.xml --coverage-text",
         "test-integration": "phpunit --no-coverage --colors=always --testsuite \"integration test\"",
-        "test-all": [
-            "@test",
-            "@test-integration"
-        ]
+        "mutation-test": "infection",
+        "test-all": "@test && @test-integration && @mutation-test"
     }
 }
