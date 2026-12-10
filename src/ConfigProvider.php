@@ -13,6 +13,7 @@ use Webware\Async\Launcher\ServerLauncher;
 use Webware\Async\Server\ServerAdapterInterface;
 use Webware\Async\Server\TrueAsyncServerAdapter;
 use Webware\Console\ConsoleInterface;
+use Webware\ProviderOrdering\Attribute\LoadBefore;
 
 use const PHP_SAPI;
 
@@ -25,7 +26,11 @@ use const PHP_SAPI;
  * The config aggregator appends list entries instead of replacing them, so a list default here would be joined by the
  * application's own entries. Lists therefore default to empty, and the code that reads them applies the documented
  * default when the list is empty: one HTTP/1 listener on 0.0.0.0:8080, the watch extension php, and one stderr sink.
+ *
+ * @mago-expect analysis:non-existent-class-like
+ * @mago-expect lint:no-fully-qualified-global-class-like
  */
+#[LoadBefore(\App\ConfigProvider::class)]
 final class ConfigProvider
 {
     public const string HTTP_SERVER            = 'http-server';
