@@ -4,6 +4,18 @@ declare(strict_types=1);
 
 namespace Webware\Async;
 
+use Webware\Async\Bootstrap\Container\SkeletonWorkerBootstrapFactory;
+use Webware\Async\Bootstrap\SkeletonWorkerBootstrap;
+use Webware\Async\Console\AsyncStartCommand;
+use Webware\Async\Console\Container\AsyncStartCommandFactory;
+use Webware\Async\Launcher\Container\ServerLauncherFactory;
+use Webware\Async\Launcher\ServerLauncher;
+use Webware\Async\Server\ServerAdapterInterface;
+use Webware\Async\Server\TrueAsyncServerAdapter;
+use Webware\Console\ConsoleInterface;
+
+use const PHP_SAPI;
+
 /**
  * Default configuration for the TrueAsync server integration.
  *
@@ -79,10 +91,38 @@ final class ConfigProvider
     }
 
     /**
-     * @return array{http-server: array<string, mixed>}
+     * Only the command line starts a server, so the services are not registered for web requests.
+     *
+     * @return array{invokables: array<class-string, class-string>, factories: array<class-string, class-string>}
+     */
+    public function dependencies(): array
+    {
+        return [
+            'invokables' => [
+                ServerAdapterInterface::class => TrueAsyncServerAdapter::class,
+            ],
+            'factories'  => [
+                ServerLauncher::class          => ServerLauncherFactory::class,
+                SkeletonWorkerBootstrap::class => SkeletonWorkerBootstrapFactory::class,
+                AsyncStartCommand::class       => AsyncStartCommandFactory::class,
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
      */
     public function __invoke(): array
     {
-        return [self::HTTP_SERVER => self::defaults()];
+        $config = [
+            self::HTTP_SERVER       => self::defaults(),
+            ConsoleInterface::class => ['commands' => ['async:start' => AsyncStartCommand::class]],
+        ];
+
+        if ('cli' === PHP_SAPI) {
+            $config['dependencies'] = $this->dependencies();
+        }
+
+        return $config;
     }
 }

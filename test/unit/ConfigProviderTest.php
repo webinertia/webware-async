@@ -7,9 +7,16 @@ namespace WebwareTest\Async;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Webware\Async\Bootstrap\Container\SkeletonWorkerBootstrapFactory;
+use Webware\Async\Bootstrap\SkeletonWorkerBootstrap;
 use Webware\Async\ConfigProvider;
-
-use function array_keys;
+use Webware\Async\Console\AsyncStartCommand;
+use Webware\Async\Console\Container\AsyncStartCommandFactory;
+use Webware\Async\Launcher\Container\ServerLauncherFactory;
+use Webware\Async\Launcher\ServerLauncher;
+use Webware\Async\Server\ServerAdapterInterface;
+use Webware\Async\Server\TrueAsyncServerAdapter;
+use Webware\Console\ConsoleInterface;
 
 #[CoversClass(ConfigProvider::class)]
 final class ConfigProviderTest extends TestCase
@@ -66,11 +73,42 @@ final class ConfigProviderTest extends TestCase
     }
 
     #[Test]
+    public function registersTheServicesOnTheCommandLine(): void
+    {
+        $provider = new ConfigProvider();
+        $config   = $provider();
+
+        static::assertSame($provider->dependencies(), $config['dependencies']);
+        static::assertSame(
+            TrueAsyncServerAdapter::class,
+            $config['dependencies']['invokables'][ServerAdapterInterface::class],
+        );
+        static::assertSame(
+            [
+                ServerLauncher::class          => ServerLauncherFactory::class,
+                SkeletonWorkerBootstrap::class => SkeletonWorkerBootstrapFactory::class,
+                AsyncStartCommand::class       => AsyncStartCommandFactory::class,
+            ],
+            $config['dependencies']['factories'],
+        );
+    }
+
+    #[Test]
+    public function registersTheStartCommandWithTheConsole(): void
+    {
+        $config = new ConfigProvider()();
+
+        static::assertSame(
+            ['commands' => ['async:start' => AsyncStartCommand::class]],
+            $config[ConsoleInterface::class],
+        );
+    }
+
+    #[Test]
     public function returnsTheDefaultsUnderTheHttpServerKey(): void
     {
         $config = new ConfigProvider()();
 
-        static::assertSame([ConfigProvider::HTTP_SERVER], array_keys($config));
         static::assertSame(ConfigProvider::defaults(), $config[ConfigProvider::HTTP_SERVER]);
     }
 }

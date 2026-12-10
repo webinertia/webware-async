@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WebwareTest\Async\Console;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Tester\CommandTester;
+use Webware\Async\ConfigProvider;
+use Webware\Async\Console\AsyncStartCommand;
+use Webware\Async\Exception\BootstrapException;
+use Webware\Async\Exception\ConfigurationException;
+use Webware\Async\Exception\ExtensionNotLoadedException;
+
+#[CoversClass(AsyncStartCommand::class)]
+final class AsyncStartCommandTest extends TestCase
+{
+    #[Test]
+    public function mapsAPortAloneToTheFirstListener(): void
+    {
+        $launcher = new RecordingLauncher();
+
+        new CommandTester(new AsyncStartCommand($launcher))->execute(['--port' => '9000']);
+
+        static::assertSame([ConfigProvider::LISTENERS => [['port' => 9000]]], $launcher->received);
+    }
+
+    #[Test]
+    public function mapsOptionsToOverridesForThisRun(): void
+    {
+        $launcher = new RecordingLauncher();
+        $tester   = new CommandTester(new AsyncStartCommand($launcher));
+
+        $tester->execute(['--workers' => '4', '--host' => '127.0.0.1', '--port' => '9000', '--hot-reload' => true]);
+
+        static::assertSame(
+            [
+                ConfigProvider::WORKERS    => 4,
+                ConfigProvider::LISTENERS  => [['host' => '127.0.0.1', 'port' => 9000]],
+                ConfigProvider::HOT_RELOAD => ['enabled' => true],
+            ],
+            $launcher->received,
+        );
+    }
+
+    #[Test]
+    public function rejectsANonNumericOption(): void
+    {
+        $launcher = new RecordingLauncher();
+        $tester   = new CommandTester(new AsyncStartCommand($launcher));
+
+        static::assertSame(AsyncStartCommand::EXIT_CONFIGURATION, $tester->execute(['--workers' => 'many']));
+        static::assertStringContainsString('--workers option must be a positive integer', $tester->getDisplay());
+        static::assertNull($launcher->received);
+    }
+
+    #[Test]
+    public function reportsABootstrapFailureWithExitCodeOne(): void
+    {
+        $tester = new CommandTester(new AsyncStartCommand(new RecordingLauncher(0, new BootstrapException('no app'))));
+
+        static::assertSame(AsyncStartCommand::EXIT_FAILED, $tester->execute([]));
+    }
+
+    #[Test]
+    public function reportsAMissingExtensionWithExitCodeOne(): void
+    {
+        $tester = new CommandTester(new AsyncStartCommand(
+            new RecordingLauncher(0, new ExtensionNotLoadedException('no ext')),
+        ));
+
+        static::assertSame(AsyncStartCommand::EXIT_FAILED, $tester->execute([]));
+        static::assertStringContainsString('no ext', $tester->getDisplay());
+    }
+
+    #[Test]
+    public function reportsConfigurationErrorsWithExitCodeTwo(): void
+    {
+        $tester = new CommandTester(new AsyncStartCommand(
+            new RecordingLauncher(0, new ConfigurationException('bad port')),
+        ));
+
+        static::assertSame(AsyncStartCommand::EXIT_CONFIGURATION, $tester->execute([]));
+        static::assertStringContainsString('bad port', $tester->getDisplay());
+    }
+
+    #[Test]
+    public function returnsTheLauncherExitCode(): void
+    {
+        $tester = new CommandTester(new AsyncStartCommand(new RecordingLauncher(1)));
+
+        static::assertSame(1, $tester->execute([]));
+    }
+
+    #[Test]
+    public function startsWithNoOverrides(): void
+    {
+        $launcher = new RecordingLauncher();
+        $tester   = new CommandTester(new AsyncStartCommand($launcher));
+
+        static::assertSame(0, $tester->execute([]));
+        static::assertSame([], $launcher->received);
+    }
+}
