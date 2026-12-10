@@ -187,6 +187,11 @@ public function __invoke(ContainerInterface $container, string $name, callable $
 - A reload is not guaranteed lossless: it rebuilds workers, and a connection being served by the worker that restarts
   can be dropped. Use the shutdown path when losslessness matters.
 
+## Documentation
+
+The full documentation lives in [docs/v1](docs/v1/README.md): installation, configuration, commands, workers, hot reload,
+static files, events, error handling, containers, parity with mezzio-swoole, and the migration from the exploratory API.
+
 ## License
 
 BSD-3-Clause. See [LICENSE](LICENSE).
