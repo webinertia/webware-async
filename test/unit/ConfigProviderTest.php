@@ -8,51 +8,69 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Webware\Async\ConfigProvider;
-use Webware\Async\Console\AsyncStartCommand;
-use Webware\Async\Console\Container\AsyncStartCommandFactory;
+
+use function array_keys;
 
 #[CoversClass(ConfigProvider::class)]
 final class ConfigProviderTest extends TestCase
 {
     #[Test]
-    public function exposesTheDefaultsAndDependenciesPublicly(): void
+    public function defaultsAreExactlyTheDocumentedValues(): void
     {
-        $provider = new ConfigProvider();
-        $config   = $provider();
-
-        static::assertSame($config['webware-async'], $provider->getDefaultConfig());
-        static::assertSame($config['dependencies'], $provider->getDependencies());
+        static::assertSame(
+            [
+                'listeners'          => [['host' => '0.0.0.0', 'port' => 8080, 'protocol' => 'http1', 'tls' => false]],
+                'workers'            => 'auto',
+                'max_workers'        => null,
+                'keep_alive_timeout' => 30,
+                'read_timeout'       => null,
+                'write_timeout'      => null,
+                'shutdown_timeout'   => 10,
+                'max_body_size'      => 10_485_760,
+                'max_connections'    => null,
+                'max_inflight_requests'  => null,
+                'backpressure_target_ms' => 20,
+                'compression'            => ['enabled' => true],
+                'trusted_proxies'        => [],
+                'tls'                    => null,
+                'static'                 => [],
+                'hot_reload'             => [
+                    'enabled'     => false,
+                    'paths'       => [],
+                    'extensions'  => ['php'],
+                    'debounce_ms' => 300,
+                    'max_hold_ms' => 2000,
+                ],
+                'stream_threshold'       => 1_048_576,
+                'bootstrap' => ['autoload' => null, 'container' => null, 'pipeline' => null, 'routes' => null],
+                'pid_file'  => 'data/async/server.pid',
+                'reset'     => [],
+                'log'       => ['severity' => 'warn', 'sinks' => [['type' => 'stderr', 'format' => 'pretty']]],
+            ],
+            ConfigProvider::defaults(),
+        );
     }
 
     #[Test]
-    public function providesTheAsyncServerDefaults(): void
+    public function defaultsAreSafeForProduction(): void
+    {
+        $defaults = ConfigProvider::defaults();
+
+        static::assertSame(ConfigProvider::WORKERS_AUTO, $defaults[ConfigProvider::WORKERS]);
+        static::assertFalse($defaults[ConfigProvider::HOT_RELOAD]['enabled']);
+        static::assertSame('warn', $defaults[ConfigProvider::LOG]['severity']);
+        static::assertSame(
+            [['host' => '0.0.0.0', 'port' => 8080, 'protocol' => 'http1', 'tls' => false]],
+            $defaults[ConfigProvider::LISTENERS],
+        );
+    }
+
+    #[Test]
+    public function returnsTheDefaultsUnderTheHttpServerKey(): void
     {
         $config = new ConfigProvider()();
 
-        static::assertSame(
-            [
-                'host'                   => '0.0.0.0',
-                'port'                   => 8080,
-                'workers'                => 'auto',
-                'scheme'                 => 'http',
-                'keep_alive_timeout'     => 30,
-                'shutdown_timeout'       => 10,
-                'max_body_size'          => 10_485_760,
-                'backpressure_target_ms' => 20,
-                'hot_reload'             => [
-                    'enabled'     => false,
-                    'paths'       => ['src', 'config'],
-                    'extensions'  => ['php'],
-                    'debounce_ms' => 300,
-                    'max_hold_ms' => 2_000,
-                ],
-                'static'                 => [],
-            ],
-            $config['webware-async']['http-server'],
-        );
-        static::assertSame(
-            AsyncStartCommandFactory::class,
-            $config['dependencies']['factories'][AsyncStartCommand::class],
-        );
+        static::assertSame([ConfigProvider::HTTP_SERVER], array_keys($config));
+        static::assertSame(ConfigProvider::defaults(), $config[ConfigProvider::HTTP_SERVER]);
     }
 }

@@ -20,5 +20,7 @@
     "mutators": {
         "@default": true
     },
-    "staticAnalysisTool": "mago"
+    "staticAnalysisTool": "mago",
+    // The integration suite needs the TrueAsync extensions, which the required workflow's PHP does not have.
+    "testFrameworkOptions": "--testsuite=\"unit test\""
 }

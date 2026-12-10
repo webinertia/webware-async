@@ -58,7 +58,7 @@ no config object of its own.
     'bootstrap'              => ['autoload' => null, 'container' => null, 'pipeline' => null, 'routes' => null],   // standard Mezzio files only; routes is optional because route providers are applied by the container
     'pid_file'               => 'data/async/server.pid',
     'reset'                  => [],       // service id => method name (default resetState), for classes that cannot implement StatefulServiceInterface
-    'log'                    => ['severity' => 'notice', 'sinks' => [['type' => 'stderr', 'format' => 'pretty']]],  // stderr, stdout, file only: no streams under a pool
+    'log'                    => ['severity' => 'warn', 'sinks' => [['type' => 'stderr', 'format' => 'pretty']]],  // severity is off, debug, info, warn or error (the extension's LogSeverity). stderr, stdout, file only: no streams under a pool
 ],
 ```
 
