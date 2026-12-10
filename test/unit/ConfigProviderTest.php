@@ -26,15 +26,15 @@ final class ConfigProviderTest extends TestCase
     {
         static::assertSame(
             [
-                'listeners'          => [['host' => '0.0.0.0', 'port' => 8080, 'protocol' => 'http1', 'tls' => false]],
-                'workers'            => 'auto',
-                'max_workers'        => null,
-                'keep_alive_timeout' => 30,
-                'read_timeout'       => null,
-                'write_timeout'      => null,
-                'shutdown_timeout'   => 10,
-                'max_body_size'      => 10_485_760,
-                'max_connections'    => null,
+                'listeners'              => [],
+                'workers'                => 'auto',
+                'max_workers'            => null,
+                'keep_alive_timeout'     => 30,
+                'read_timeout'           => null,
+                'write_timeout'          => null,
+                'shutdown_timeout'       => 10,
+                'max_body_size'          => 10_485_760,
+                'max_connections'        => null,
                 'max_inflight_requests'  => null,
                 'backpressure_target_ms' => 20,
                 'compression'            => ['enabled' => true],
@@ -44,7 +44,7 @@ final class ConfigProviderTest extends TestCase
                 'hot_reload'             => [
                     'enabled'     => false,
                     'paths'       => [],
-                    'extensions'  => ['php'],
+                    'extensions'  => [],
                     'debounce_ms' => 300,
                     'max_hold_ms' => 2000,
                 ],
@@ -52,7 +52,7 @@ final class ConfigProviderTest extends TestCase
                 'bootstrap' => ['autoload' => null, 'container' => null, 'pipeline' => null, 'routes' => null],
                 'pid_file'  => 'data/async/server.pid',
                 'reset'     => [],
-                'log'       => ['severity' => 'warn', 'sinks' => [['type' => 'stderr', 'format' => 'pretty']]],
+                'log'       => ['severity' => 'warn', 'sinks' => []],
             ],
             ConfigProvider::defaults(),
         );
@@ -67,8 +67,9 @@ final class ConfigProviderTest extends TestCase
         static::assertFalse($defaults[ConfigProvider::HOT_RELOAD]['enabled']);
         static::assertSame('warn', $defaults[ConfigProvider::LOG]['severity']);
         static::assertSame(
-            [['host' => '0.0.0.0', 'port' => 8080, 'protocol' => 'http1', 'tls' => false]],
+            [],
             $defaults[ConfigProvider::LISTENERS],
+            'List defaults are applied by the consuming code.',
         );
     }
 

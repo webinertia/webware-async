@@ -13,6 +13,7 @@ use Webware\Async\Config\ServerConfigFactory;
 use Webware\Async\ConfigProvider;
 use Webware\Async\PathResolver;
 
+use function array_replace_recursive;
 use function extension_loaded;
 
 #[CoversClass(ServerConfigFactory::class)]
@@ -22,7 +23,7 @@ final class ServerConfigFactoryTest extends TestCase
     public function appliesExplicitSettings(): void
     {
         $config = new ServerConfigFactory()->create(
-            [
+            array_replace_recursive(ConfigProvider::defaults(), [
                 ConfigProvider::WORKERS         => 8,
                 ConfigProvider::MAX_WORKERS     => 3,
                 ConfigProvider::LISTENERS       => [['port' => 9001]],
@@ -31,7 +32,7 @@ final class ServerConfigFactoryTest extends TestCase
                 ConfigProvider::TRUSTED_PROXIES => ['10.0.0.0/8'],
                 ConfigProvider::COMPRESSION     => ['enabled' => false],
                 ConfigProvider::LOG             => ['severity' => 'error'],
-            ],
+            ]),
             new PathResolver('/app'),
         );
 
@@ -47,7 +48,7 @@ final class ServerConfigFactoryTest extends TestCase
     #[Test]
     public function appliesTheDefaults(): void
     {
-        $config = new ServerConfigFactory()->create([], new PathResolver('/app'));
+        $config = new ServerConfigFactory()->create(ConfigProvider::defaults(), new PathResolver('/app'));
 
         static::assertInstanceOf(HttpServerConfig::class, $config);
         static::assertSame(30, $config->getKeepAliveTimeout());

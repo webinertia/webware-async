@@ -17,7 +17,7 @@ use function array_fill;
 #[CoversClass(ServerConfigValidator::class)]
 final class ServerConfigValidatorTest extends TestCase
 {
-    private ServerConfigValidator $validator;
+    private AggregatedValidator $validator;
 
     /**
      * @return iterable<string, array{array<string, mixed>, string}>
@@ -63,6 +63,27 @@ final class ServerConfigValidatorTest extends TestCase
     }
 
     #[Test]
+    public function configuredListsReplaceTheListDefaults(): void
+    {
+        $valid = $this->validator->validate([
+            ConfigProvider::HOT_RELOAD => ['extensions' => ['php', 'inc']],
+            ConfigProvider::LOG        => ['sinks' => [['type' => 'stdout']]],
+        ]);
+
+        static::assertSame(['php', 'inc'], $valid[ConfigProvider::HOT_RELOAD]['extensions']);
+        static::assertSame([['type' => 'stdout']], $valid[ConfigProvider::LOG]['sinks']);
+    }
+
+    #[Test]
+    public function doesNotFillInMissingSettingsItself(): void
+    {
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessage('Invalid "http-server" configuration');
+
+        $this->validator->validateComplete([]);
+    }
+
+    #[Test]
     public function duplicateListenersAreRejected(): void
     {
         $this->expectException(ConfigurationException::class);
@@ -83,6 +104,8 @@ final class ServerConfigValidatorTest extends TestCase
             [['host' => '0.0.0.0', 'port' => 8080, 'path' => null, 'protocol' => 'http1', 'tls' => false]],
             $valid[ConfigProvider::LISTENERS],
         );
+        static::assertSame(['php'], $valid[ConfigProvider::HOT_RELOAD]['extensions']);
+        static::assertSame([['type' => 'stderr', 'format' => 'pretty']], $valid[ConfigProvider::LOG]['sinks']);
     }
 
     #[Test]
@@ -254,6 +277,6 @@ final class ServerConfigValidatorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->validator = new ServerConfigValidator();
+        $this->validator = new AggregatedValidator();
     }
 }

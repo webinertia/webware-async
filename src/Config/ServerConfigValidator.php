@@ -9,7 +9,6 @@ use Psl\Type\Exception\Exception as TypeException;
 use Webware\Async\ConfigProvider;
 use Webware\Async\Exception\ConfigurationException;
 
-use function array_replace_recursive;
 use function array_unique;
 use function count;
 use function sprintf;
@@ -53,24 +52,26 @@ use function sprintf;
  */
 final readonly class ServerConfigValidator
 {
+    private const array DEFAULT_EXTENSIONS = ['php'];
+
+    private const array DEFAULT_SINKS = [['type' => 'stderr', 'format' => 'pretty']];
+
     public function __construct(
         private ListenerValidator $listeners = new ListenerValidator(),
         private LogValidator $log = new LogValidator(),
     ) {}
 
     /**
-     * @param array<string, mixed> $config the array found under ConfigProvider::HTTP_SERVER
-     * @return ValidConfig every key present, defaults applied
+     * @param array<string, mixed> $config the array under ConfigProvider::HTTP_SERVER as aggregated, so the provider defaults are already in it
+     * @return ValidConfig the list defaults applied
      * @throws ConfigurationException
      * @throws InvariantViolationException
      */
     public function validate(array $config): array
     {
-        $merged = array_replace_recursive(ConfigProvider::defaults(), $config);
-
         try {
             /** @var array{listeners: list<RawListener>, tls: ?Tls, hot_reload: HotReload, log: Log} $valid */
-            $valid = ServerConfigSchema::create()->assert($merged);
+            $valid = ServerConfigSchema::create()->assert($config);
         } catch (TypeException $exception) {
             throw new ConfigurationException(
                 sprintf('Invalid "%s" configuration: %s', ConfigProvider::HTTP_SERVER, $exception->getMessage()),
@@ -91,8 +92,17 @@ final readonly class ServerConfigValidator
             }
         }
 
+        $reload = $valid['hot_reload'];
+        $log    = $valid['log'];
+
         /** @var ValidConfig */
-        return ['listeners' => $listeners] + $valid;
+        return [
+            'listeners' => $listeners,
+            'hot_reload' =>
+                ['extensions' => [] === $reload['extensions'] ? self::DEFAULT_EXTENSIONS : $reload['extensions']]
+                    + $reload,
+            'log'       => ['sinks' => [] === $log['sinks'] ? self::DEFAULT_SINKS : $log['sinks']] + $log,
+        ] + $valid;
     }
 
     /**

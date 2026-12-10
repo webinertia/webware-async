@@ -35,13 +35,13 @@ $launcher = new ServerLauncher(
     configFactory: new ServerConfigFactory(),
     bootstrap    : new WorkerBootstrap(WorkerBootstrap::paths($bootstrap, $resolver)),
     paths        : $resolver,
-    settings     : [
+    settings     : array_replace_recursive(ConfigProvider::defaults(), [
         ConfigProvider::LISTENERS        => [['host' => '127.0.0.1', 'port' => (int) $port]],
         ConfigProvider::WORKERS          => (int) $workers,
         ConfigProvider::BOOTSTRAP        => $bootstrap,
         ConfigProvider::STREAM_THRESHOLD => 1024,
         ConfigProvider::LOG              => ['severity' => 'off'],
-    ],
+    ]),
 );
 
 exit($launcher->launch());
