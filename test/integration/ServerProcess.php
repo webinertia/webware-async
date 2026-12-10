@@ -71,12 +71,19 @@ final class ServerProcess
      * Runs a command to completion with the same environment as the server, and returns its exit code and output.
      *
      * @param list<string> $command
+     * @param array<string, string> $extra environment entries for this run
      * @return array{exit: int, output: string}
      * @throws RuntimeException
      */
-    public function run(array $command, ?string $cwd = null): array
+    public function run(array $command, ?string $cwd = null, array $extra = []): array
     {
-        $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $cwd, $this->environment());
+        $process = proc_open(
+            $command,
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+            $cwd,
+            $this->environment() + $extra,
+        );
         if (! is_resource($process)) {
             throw new RuntimeException('The command could not be started.');
         }
@@ -92,14 +99,17 @@ final class ServerProcess
      * @param list<string> $command
      * @throws RuntimeException
      */
-    public function start(array $command, ?string $cwd = null): void
+    /**
+     * @param array<string, string> $extra
+     */
+    public function start(array $command, ?string $cwd = null, array $extra = []): void
     {
         $process = proc_open(
             $command,
             [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
             $pipes,
             $cwd,
-            $this->environment(),
+            $this->environment() + $extra,
         );
 
         if (! is_resource($process)) {
