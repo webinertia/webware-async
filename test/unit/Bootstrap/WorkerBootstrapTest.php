@@ -9,7 +9,7 @@ use Mezzio\MiddlewareFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Webware\Async\Bootstrap\SkeletonWorkerBootstrap;
+use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\Bootstrap\WorkerState;
 use Webware\Async\Exception\BootstrapException;
 use Webware\Async\PathResolver;
@@ -22,8 +22,8 @@ use function sys_get_temp_dir;
 use function uniqid;
 use function unlink;
 
-#[CoversClass(SkeletonWorkerBootstrap::class)]
-final class SkeletonWorkerBootstrapTest extends TestCase
+#[CoversClass(WorkerBootstrap::class)]
+final class WorkerBootstrapTest extends TestCase
 {
     private const string HANDLER = 'new class implements \Psr\Http\Server\RequestHandlerInterface { public array $steps = []; public function handle(\Psr\Http\Message\ServerRequestInterface $r): \Psr\Http\Message\ResponseInterface { return new \Laminas\Diactoros\Response\TextResponse("x"); } }';
 
@@ -101,7 +101,7 @@ final class SkeletonWorkerBootstrapTest extends TestCase
     {
         $this->write('routes', '<?php return static function () {};');
 
-        $paths = SkeletonWorkerBootstrap::paths(['pipeline' => 'other/pipeline.php'], new PathResolver($this->root));
+        $paths = WorkerBootstrap::paths(['pipeline' => 'other/pipeline.php'], new PathResolver($this->root));
 
         static::assertSame("{$this->root}/config/routes.php", $paths['routes']);
         static::assertSame("{$this->root}/other/pipeline.php", $paths['pipeline']);
@@ -110,7 +110,7 @@ final class SkeletonWorkerBootstrapTest extends TestCase
     #[Test]
     public function resolvesTheSkeletonDefaultsAndOmitsAMissingRoutesFile(): void
     {
-        $paths = SkeletonWorkerBootstrap::paths([], new PathResolver($this->root));
+        $paths = WorkerBootstrap::paths([], new PathResolver($this->root));
 
         static::assertSame(
             [
@@ -164,9 +164,9 @@ final class SkeletonWorkerBootstrapTest extends TestCase
         rmdir($this->root);
     }
 
-    private function bootstrap(): SkeletonWorkerBootstrap
+    private function bootstrap(): WorkerBootstrap
     {
-        return new SkeletonWorkerBootstrap(SkeletonWorkerBootstrap::paths([], new PathResolver($this->root)));
+        return new WorkerBootstrap(WorkerBootstrap::paths([], new PathResolver($this->root)));
     }
 
     private function write(string $name, string $contents): void

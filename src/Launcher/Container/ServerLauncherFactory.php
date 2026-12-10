@@ -7,7 +7,7 @@ namespace Webware\Async\Launcher\Container;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Webware\Async\Bootstrap\SkeletonWorkerBootstrap;
+use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\Config\ServerConfigFactory;
 use Webware\Async\ConfigProvider;
 use Webware\Async\Launcher\ServerLauncher;
@@ -30,7 +30,7 @@ final readonly class ServerLauncherFactory
         return new ServerLauncher(
             adapter      : $container->get(ServerAdapterInterface::class),
             configFactory: new ServerConfigFactory(),
-            bootstrap    : $container->get(SkeletonWorkerBootstrap::class),
+            bootstrap    : $container->get(WorkerBootstrap::class),
             paths        : new PathResolver((string) getcwd()),
             settings     : $config[ConfigProvider::HTTP_SERVER] ?? [],
         );

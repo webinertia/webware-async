@@ -7,8 +7,8 @@ namespace WebwareTest\Async;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Webware\Async\Bootstrap\Container\SkeletonWorkerBootstrapFactory;
-use Webware\Async\Bootstrap\SkeletonWorkerBootstrap;
+use Webware\Async\Bootstrap\Container\WorkerBootstrapFactory;
+use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\ConfigProvider;
 use Webware\Async\Console\AsyncStartCommand;
 use Webware\Async\Console\Container\AsyncStartCommandFactory;
@@ -85,9 +85,9 @@ final class ConfigProviderTest extends TestCase
         );
         static::assertSame(
             [
-                ServerLauncher::class          => ServerLauncherFactory::class,
-                SkeletonWorkerBootstrap::class => SkeletonWorkerBootstrapFactory::class,
-                AsyncStartCommand::class       => AsyncStartCommandFactory::class,
+                ServerLauncher::class    => ServerLauncherFactory::class,
+                WorkerBootstrap::class   => WorkerBootstrapFactory::class,
+                AsyncStartCommand::class => AsyncStartCommandFactory::class,
             ],
             $config['dependencies']['factories'],
         );

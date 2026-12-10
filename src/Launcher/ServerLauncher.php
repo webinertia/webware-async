@@ -8,7 +8,7 @@ use Override;
 use Psl\Exception\InvariantViolationException;
 use TrueAsync\HttpServerConfig;
 use TrueAsync\HttpServerException;
-use Webware\Async\Bootstrap\SkeletonWorkerBootstrap;
+use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\Bootstrap\WorkerBootstrapInterface;
 use Webware\Async\Config\ServerConfigFactory;
 use Webware\Async\ConfigProvider;
@@ -68,7 +68,7 @@ final readonly class ServerLauncher implements LauncherInterface
         );
 
         if ($config->getWorkers() > 1) {
-            $this->configurePool($config, SkeletonWorkerBootstrap::paths($valid['bootstrap'], $this->paths));
+            $this->configurePool($config, WorkerBootstrap::paths($valid['bootstrap'], $this->paths));
 
             return $this->start($config, $dispatcher);
         }
@@ -92,7 +92,7 @@ final readonly class ServerLauncher implements LauncherInterface
 
             require_once $paths['autoload'];
 
-            new SkeletonWorkerBootstrap($paths)->boot();
+            new WorkerBootstrap($paths)->boot();
         };
 
         $config->setBootloader($bootloader);

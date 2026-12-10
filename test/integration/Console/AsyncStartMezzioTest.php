@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Webware\Async\Bootstrap\SkeletonWorkerBootstrap;
+use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\Console\AsyncStartCommand;
 use Webware\Async\Launcher\ServerLauncher;
 use WebwareTestIntegration\Async\ServerProcess;
@@ -24,7 +24,7 @@ use const PHP_BINARY;
  * whose routes are applied by the container and which has no routes file.
  */
 #[CoversClass(AsyncStartCommand::class)]
-#[CoversClass(SkeletonWorkerBootstrap::class)]
+#[CoversClass(WorkerBootstrap::class)]
 #[CoversClass(ServerLauncher::class)]
 final class AsyncStartMezzioTest extends TestCase
 {

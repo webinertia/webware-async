@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Webware\Async;
 
-use Webware\Async\Bootstrap\Container\SkeletonWorkerBootstrapFactory;
-use Webware\Async\Bootstrap\SkeletonWorkerBootstrap;
+use Webware\Async\Bootstrap\Container\WorkerBootstrapFactory;
+use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\Console\AsyncStartCommand;
 use Webware\Async\Console\Container\AsyncStartCommandFactory;
 use Webware\Async\Launcher\Container\ServerLauncherFactory;
@@ -102,9 +102,9 @@ final class ConfigProvider
                 ServerAdapterInterface::class => TrueAsyncServerAdapter::class,
             ],
             'factories'  => [
-                ServerLauncher::class          => ServerLauncherFactory::class,
-                SkeletonWorkerBootstrap::class => SkeletonWorkerBootstrapFactory::class,
-                AsyncStartCommand::class       => AsyncStartCommandFactory::class,
+                ServerLauncher::class    => ServerLauncherFactory::class,
+                WorkerBootstrap::class   => WorkerBootstrapFactory::class,
+                AsyncStartCommand::class => AsyncStartCommandFactory::class,
             ],
         ];
     }

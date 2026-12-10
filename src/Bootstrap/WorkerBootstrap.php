@@ -25,7 +25,7 @@ use function sprintf;
  *
  * @type Paths = array{autoload: string, container: string, pipeline: string, routes: ?string}
  */
-final readonly class SkeletonWorkerBootstrap implements WorkerBootstrapInterface
+final readonly class WorkerBootstrap implements WorkerBootstrapInterface
 {
     private const string DEFAULT_AUTOLOAD  = 'vendor/autoload.php';
     private const string DEFAULT_CONTAINER = 'config/container.php';
