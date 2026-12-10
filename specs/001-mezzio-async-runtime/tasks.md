@@ -66,9 +66,9 @@ description: "Task list for the Mezzio async runtime"
 ## Phase 6: US5 Static and US6 Hot reload (P2)
 
 - [X] T027 [P] [US5] Static mount entries to `StaticHandler` mapping, all policies (`StaticMountValidator`, `StaticMountConfigurator`, `StaticHandlerOptions`). Validation is unit tested. The mapping needs the extension, so it is covered by the integration suite
-- [ ] T028 [P] [US6] Hot reload settings mapping and the `workers = 1` notice
+- [X] T028 [P] [US6] Hot reload settings mapping and the `workers = 1` notice
 - [X] T029 [US5] Integration test: asset served with its content type, dotfile refused, missing file falls through to the pipeline 404, at one worker and at a pool of two
-- [ ] T030 [US6] Integration test: change a watched file, next request serves new code
+- [X] T030 [US6] Integration test: change a watched file, next request serves new code
 
 ## Phase 7: US7 Isolation and events (P3), US8 Access log (P3)
 

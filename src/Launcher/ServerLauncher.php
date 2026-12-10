@@ -27,9 +27,12 @@ use Webware\Async\Server\ServerAdapterInterface;
 
 use function array_key_exists;
 use function array_replace;
+use function fwrite;
 use function is_file;
 use function posix_getpid;
 use function sprintf;
+
+use const STDERR;
 
 /**
  * The one start path shared by every entry.
@@ -39,6 +42,7 @@ use function sprintf;
  *
  * @import-type Listener from ListenerValidator
  * @type Paths = array{autoload: string, container: string, pipeline: string, routes: ?string}
+ * @mago-expect lint:cyclomatic-complexity
  */
 final readonly class ServerLauncher implements LauncherInterface
 {
@@ -92,6 +96,12 @@ final readonly class ServerLauncher implements LauncherInterface
                 $this->bootstrap->boot();
             }
 
+            if ($valid['hot_reload']['enabled'] && 1 === $config->getWorkers()) {
+                $this->notice(
+                    'Hot reload needs a worker pool, and the server runs one worker. Start it with --workers above 1.',
+                );
+            }
+
             $started = $this->adapter->start($config, $dispatcher->handle(...), $static);
 
             return $started ? 0 : 1;
@@ -135,6 +145,14 @@ final readonly class ServerLauncher implements LauncherInterface
         }
 
         return $names;
+    }
+
+    /**
+     * A startup notice about a setting that cannot take effect.
+     */
+    private function notice(string $message): void
+    {
+        fwrite(STDERR, "[webware-async] {$message}\n");
     }
 
     /**

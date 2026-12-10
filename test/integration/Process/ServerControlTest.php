@@ -20,7 +20,10 @@ use WebwareTestIntegration\Async\ServerProcess;
 
 use function clearstatcache;
 use function extension_loaded;
+use function file_get_contents;
 use function is_file;
+use function sys_get_temp_dir;
+use function unlink;
 use function usleep;
 
 use const PHP_BINARY;
@@ -101,6 +104,24 @@ final class ServerControlTest extends TestCase
     }
 
     #[Test]
+    public function aSingleWorkerIsToldHotReloadNeedsAWorkerPool(): void
+    {
+        $this->start(
+            workers: 1,
+            extra  : ['--hot-reload'],
+            output : $this->outputFile(),
+        );
+
+        static::assertSame(200, $this->requestWithRetry('/ping'));
+        static::assertStringContainsString(
+            'Hot reload needs a worker pool',
+            (string) file_get_contents($this->outputFile()),
+        );
+
+        static::assertSame(0, $this->server->stop());
+    }
+
+    #[Test]
     public function aStalePidFileIsReplacedAtStartup(): void
     {
         $stale = new PidFile($this->server->pidFile);
@@ -130,6 +151,10 @@ final class ServerControlTest extends TestCase
     protected function tearDown(): void
     {
         $this->server->kill();
+
+        if (is_file($this->outputFile())) {
+            unlink($this->outputFile());
+        }
     }
 
     /**
@@ -154,6 +179,14 @@ final class ServerControlTest extends TestCase
         return __DIR__ . '/../fixtures/skeleton';
     }
 
+    /**
+     * Where a test keeps the server output, which is discarded unless a test asks for it.
+     */
+    private function outputFile(): string
+    {
+        return sys_get_temp_dir() . "/webware-async-it-{$this->server->port}.out";
+    }
+
     private function requestWithRetry(string $path): int
     {
         for ($attempt = 0; $attempt < 20; ++$attempt) {
@@ -167,13 +200,11 @@ final class ServerControlTest extends TestCase
         return 0;
     }
 
-    private function start(int $workers): void
+    private function start(int $workers, array $extra = [], ?string $output = null): void
     {
-        $this->server->start($this->command([
-            'async:start',
-            "--port={$this->server->port}",
-            "--workers={$workers}",
-        ]), $this->cwd());
+        $command = ['async:start', "--port={$this->server->port}", "--workers={$workers}", ...$extra];
+
+        $this->server->start($this->command($command), $this->cwd(), [], $output);
         $this->server->waitUntilListening();
     }
 }

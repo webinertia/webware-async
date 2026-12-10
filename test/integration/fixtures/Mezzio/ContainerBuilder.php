@@ -77,6 +77,7 @@ final readonly class ContainerBuilder
                             'prefix' => '/assets/',
                             'root'   => dirname(__DIR__) . '/assets',
                         ]],
+                        AsyncConfigProvider::HOT_RELOAD    => ['paths' => ['config']],
                     ]
                         + (
                             false === getenv('ASYNC_PID_FILE')

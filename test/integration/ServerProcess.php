@@ -97,16 +97,16 @@ final class ServerProcess
 
     /**
      * @param list<string> $command
+     * @param array<string, string> $extra
+     * @param ?string $outputFile keeps the server output in this file instead of discarding it
      * @throws RuntimeException
      */
-    /**
-     * @param array<string, string> $extra
-     */
-    public function start(array $command, ?string $cwd = null, array $extra = []): void
+    public function start(array $command, ?string $cwd = null, array $extra = [], ?string $outputFile = null): void
     {
+        $output  = $outputFile ?? '/dev/null';
         $process = proc_open(
             $command,
-            [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
+            [1 => ['file', $output, 'a'], 2 => ['file', $output, 'a']],
             $pipes,
             $cwd,
             $this->environment() + $extra,
