@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace WebwareTest\Async\Support;
+namespace WebwareTest\Async\Config;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Webware\Async\Support\PathResolver;
+use Webware\Async\Config\PathResolver;
 
 #[CoversClass(PathResolver::class)]
 final class PathResolverTest extends TestCase
