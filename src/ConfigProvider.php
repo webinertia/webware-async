@@ -21,6 +21,10 @@ use const PHP_SAPI;
  *
  * The settings live under HTTP_SERVER. Keys that are not TrueAsync\HttpServerConfig setters (STREAM_THRESHOLD,
  * BOOTSTRAP, PID_FILE, RESET) are package settings kept in the same array.
+ *
+ * The config aggregator appends list entries instead of replacing them, so a list default here would be joined by the
+ * application's own entries. Lists therefore default to empty, and the code that reads them applies the documented
+ * default when the list is empty: one HTTP/1 listener on 0.0.0.0:8080, the watch extension php, and one stderr sink.
  */
 final class ConfigProvider
 {
@@ -55,9 +59,7 @@ final class ConfigProvider
     public static function defaults(): array
     {
         return [
-            self::LISTENERS              => [
-                ['host' => '0.0.0.0', 'port' => 8080, 'protocol' => 'http1', 'tls' => false],
-            ],
+            self::LISTENERS              => [],
             self::WORKERS                => self::WORKERS_AUTO,
             self::MAX_WORKERS            => null,
             self::KEEP_ALIVE_TIMEOUT     => 30,
@@ -75,7 +77,7 @@ final class ConfigProvider
             self::HOT_RELOAD             => [
                 'enabled'     => false,
                 'paths'       => [],
-                'extensions'  => ['php'],
+                'extensions'  => [],
                 'debounce_ms' => 300,
                 'max_hold_ms' => 2000,
             ],
@@ -85,7 +87,7 @@ final class ConfigProvider
             self::RESET     => [],
             self::LOG       => [
                 'severity' => 'warn',
-                'sinks'    => [['type' => 'stderr', 'format' => 'pretty']],
+                'sinks'    => [],
             ],
         ];
     }

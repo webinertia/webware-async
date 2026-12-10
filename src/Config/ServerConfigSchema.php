@@ -25,7 +25,7 @@ final readonly class ServerConfigSchema
         $nullUint = Type\nullable(Type\positive_int());
 
         return Type\shape([
-            ConfigProvider::LISTENERS              => Type\non_empty_vec(
+            ConfigProvider::LISTENERS              => Type\vec(
                 Type\shape([
                     'host'     => Type\optional(Type\non_empty_string()),
                     'port'     => Type\optional(Type\int_range(
@@ -76,7 +76,7 @@ final readonly class ServerConfigSchema
             ConfigProvider::HOT_RELOAD             => Type\shape([
                 'enabled'     => Type\bool(),
                 'paths'       => Type\vec(Type\non_empty_string()),
-                'extensions'  => Type\non_empty_vec(Type\non_empty_string()),
+                'extensions'  => Type\vec(Type\non_empty_string()),
                 'debounce_ms' => $uint,
                 'max_hold_ms' => $uint,
             ]),

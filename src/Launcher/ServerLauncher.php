@@ -21,7 +21,7 @@ use Webware\Async\PathResolver;
 use Webware\Async\Server\ServerAdapterInterface;
 
 use function array_key_exists;
-use function array_replace_recursive;
+use function array_replace;
 use function is_file;
 use function sprintf;
 
@@ -59,7 +59,7 @@ final readonly class ServerLauncher implements LauncherInterface
     #[Override]
     public function launch(array $overrides = []): int
     {
-        $settings = $this->merge($overrides);
+        $settings = $this->withOverrides($overrides);
         $valid    = $this->configFactory->validate($settings);
         $config   = $this->configFactory->create($settings, $this->paths);
 
@@ -99,30 +99,50 @@ final readonly class ServerLauncher implements LauncherInterface
         $config->enableReloadOnSignal();
     }
 
+    private function start(HttpServerConfig $config, RequestDispatcher $dispatcher): int
+    {
+        return $this->adapter->start($config, $dispatcher->handle(...)) ? 0 : 1;
+    }
+
     /**
+     * Applies the command line options, which the config aggregator cannot do because it runs before the command.
+     *
+     * Each override replaces its setting for this run. The listener options change the first listener, and the hot
+     * reload flag only switches the configured hot reload on.
+     *
      * @param array<string, mixed> $overrides
      * @return array<string, mixed>
      */
-    private function merge(array $overrides): array
+    private function withOverrides(array $overrides): array
     {
-        $settings = array_replace_recursive($this->settings, $overrides);
+        $settings = array_replace($this->settings, $overrides);
+
+        if (array_key_exists(ConfigProvider::LISTENERS, $overrides)) {
+            /** @var list<array<string, mixed>> $configured */
+            $configured = $this->settings[ConfigProvider::LISTENERS] ?? [];
+
+            /** @var list<array<string, mixed>> $requested */
+            $requested = $overrides[ConfigProvider::LISTENERS];
+
+            $configured[0] = ($requested[0] ?? []) + ($configured[0] ?? []);
+
+            $settings[ConfigProvider::LISTENERS] = $configured;
+        }
 
         if (! array_key_exists(ConfigProvider::HOT_RELOAD, $overrides)) {
             return $settings;
         }
 
         /** @var array{paths?: list<string>} $reload */
-        $reload = $settings[ConfigProvider::HOT_RELOAD] ?? [];
+        $reload = $this->settings[ConfigProvider::HOT_RELOAD] ?? [];
+        $paths  = $reload['paths'] ?? [];
 
-        if ([] === ($reload['paths'] ?? [])) {
-            $settings[ConfigProvider::HOT_RELOAD] = ['paths' => self::DEFAULT_WATCH_PATHS] + $reload;
-        }
+        $settings[ConfigProvider::HOT_RELOAD] =
+            [
+                'enabled' => true,
+                'paths'   => [] === $paths ? self::DEFAULT_WATCH_PATHS : $paths,
+            ] + $reload;
 
         return $settings;
-    }
-
-    private function start(HttpServerConfig $config, RequestDispatcher $dispatcher): int
-    {
-        return $this->adapter->start($config, $dispatcher->handle(...)) ? 0 : 1;
     }
 }

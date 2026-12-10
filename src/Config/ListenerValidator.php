@@ -30,7 +30,7 @@ final readonly class ListenerValidator
         $listeners = [];
         $seen      = [];
 
-        foreach ($entries as $index => $entry) {
+        foreach ([] === $entries ? [[]] : $entries as $index => $entry) {
             $listener = $this->normalise($index, $entry);
 
             $key = $this->key($listener);
