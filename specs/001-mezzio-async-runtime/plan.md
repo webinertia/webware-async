@@ -74,9 +74,9 @@ src/
 |-- ConfigProvider.php
 |-- Bootstrap/
 |   |-- WorkerBootstrapInterface.php
-|   |-- SkeletonWorkerBootstrap.php
+|   |-- WorkerBootstrap.php
 |   |-- WorkerState.php                 # per-thread holder, successor of WorkerRuntime
-|   `-- Container/SkeletonWorkerBootstrapFactory.php
+|   `-- Container/WorkerBootstrapFactory.php
 |-- Config/
 |   `-- ServerConfigFactory.php         # array under ConfigProvider::HTTP_SERVER -> validated TrueAsync\HttpServerConfig
 |-- Console/

@@ -6,7 +6,6 @@ namespace Webware\Async\Server;
 
 use Async\Signal;
 use Closure;
-use InvalidArgumentException;
 use Override;
 use Throwable;
 use TrueAsync\HttpServer;
@@ -23,16 +22,9 @@ use function Async\spawn;
  */
 final readonly class TrueAsyncServerAdapter implements ServerAdapterInterface
 {
-    /**
-     * @throws InvalidArgumentException
-     */
     #[Override]
-    public function start(object $config, Closure $handler): bool
+    public function start(HttpServerConfig $config, Closure $handler): bool
     {
-        if (! $config instanceof HttpServerConfig) {
-            throw new InvalidArgumentException('The server config must be a TrueAsync\HttpServerConfig.');
-        }
-
         $server = new HttpServer($config);
         $server->addHttpHandler($handler);
 

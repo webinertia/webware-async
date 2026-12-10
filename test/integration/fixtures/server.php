@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Webware\Async\Bootstrap\SkeletonWorkerBootstrap;
+use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\Config\ServerConfigFactory;
 use Webware\Async\ConfigProvider;
 use Webware\Async\Launcher\ServerLauncher;
@@ -33,7 +33,7 @@ $bootstrap = [
 $launcher = new ServerLauncher(
     adapter      : new TrueAsyncServerAdapter(),
     configFactory: new ServerConfigFactory(),
-    bootstrap    : new SkeletonWorkerBootstrap(SkeletonWorkerBootstrap::paths($bootstrap, $resolver)),
+    bootstrap    : new WorkerBootstrap(WorkerBootstrap::paths($bootstrap, $resolver)),
     paths        : $resolver,
     settings     : [
         ConfigProvider::LISTENERS        => [['host' => '127.0.0.1', 'port' => (int) $port]],

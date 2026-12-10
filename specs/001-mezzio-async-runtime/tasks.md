@@ -36,7 +36,7 @@ description: "Task list for the Mezzio async runtime"
 ## Phase 3: US1 Zero-change adoption (P1) and US3 Multi-worker boot (P1)
 
 - [X] T012 [US1] `Launcher\ServerLauncher` and its factory, single-worker path
-- [X] T013 [US3] `Bootstrap\WorkerBootstrapInterface`, `SkeletonWorkerBootstrap` (container, application, pipeline, then `routes.php` only if it exists), `WorkerState`; closure built without captured objects. The pool bootloader always uses the skeleton bootstrap, and the interface is used for the single-worker path. Same definition for the launcher at `workers = 1` and for every worker at `workers > 1` (FR-003, FR-004)
+- [X] T013 [US3] `Bootstrap\WorkerBootstrapInterface`, `WorkerBootstrap` (container, application, pipeline, then `routes.php` only if it exists), `WorkerState`; closure built without captured objects. The pool bootloader always uses the skeleton bootstrap, and the interface is used for the single-worker path. Same definition for the launcher at `workers = 1` and for every worker at `workers > 1` (FR-003, FR-004)
 - [X] T014 [US3] Launcher pool path: bootloader wiring, `workers = auto`, `enableReloadOnSignal()`, bootstrap failure exits non-zero (`start()` returned `false`). Verified with a real two-worker server
 - [ ] T014a [US3] Launcher signal handling for `SIGTERM`, `SIGINT` and `SIGQUIT` through `HttpServer::stop()` (FR-013). Implemented in the adapter, and SIGTERM idle stop exiting 0 is tested at one and two workers. Still to test: SIGINT, SIGQUIT, and an in-flight request finishing
 - [X] T015 [US1] Extension check producing `ExtensionNotLoadedException` with an actionable message (`Server\ExtensionGuard`, run by `ServerConfigFactory::create`)
