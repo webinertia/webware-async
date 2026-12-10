@@ -7,6 +7,8 @@ namespace Webware\Async\Bootstrap;
 use Mezzio\Application;
 use Mezzio\MiddlewareFactory;
 use Override;
+use Psl\Type;
+use Psl\Type\Exception\Exception as TypeException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -64,9 +66,9 @@ final readonly class WorkerBootstrap implements WorkerBootstrapInterface
         $container = $this->container();
 
         try {
-            $app     = $this->application($container->get(Application::class));
-            $factory = $this->middlewareFactory($container->get(MiddlewareFactory::class));
-        } catch (ContainerExceptionInterface|NotFoundExceptionInterface $exception) {
+            $app     = Type\instance_of(RequestHandlerInterface::class)->assert($container->get(Application::class));
+            $factory = Type\instance_of(MiddlewareFactory::class)->assert($container->get(MiddlewareFactory::class));
+        } catch (ContainerExceptionInterface|NotFoundExceptionInterface|TypeException $exception) {
             throw new BootstrapException(
                 sprintf('Bootstrap failed: %s', $exception->getMessage()),
                 previous: $exception,
@@ -81,21 +83,6 @@ final readonly class WorkerBootstrap implements WorkerBootstrapInterface
         }
 
         WorkerState::set($app, $container);
-    }
-
-    /**
-     * @throws BootstrapException
-     */
-    private function application(mixed $service): RequestHandlerInterface
-    {
-        if (! $service instanceof RequestHandlerInterface) {
-            throw new BootstrapException(sprintf(
-                'The container service "%s" is not a request handler.',
-                Application::class,
-            ));
-        }
-
-        return $service;
     }
 
     /**
@@ -120,13 +107,14 @@ final readonly class WorkerBootstrap implements WorkerBootstrapInterface
      */
     private function container(): ContainerInterface
     {
-        $container = $this->load($this->paths['container']);
-
-        if (! $container instanceof ContainerInterface) {
-            throw new BootstrapException(sprintf('"%s" must return a PSR-11 container.', $this->paths['container']));
+        try {
+            return Type\instance_of(ContainerInterface::class)->assert($this->load($this->paths['container']));
+        } catch (TypeException $exception) {
+            throw new BootstrapException(
+                sprintf('"%s" must return a PSR-11 container.', $this->paths['container']),
+                previous: $exception,
+            );
         }
-
-        return $container;
     }
 
     /**
@@ -141,20 +129,5 @@ final readonly class WorkerBootstrap implements WorkerBootstrapInterface
 
         /** @var (callable(RequestHandlerInterface, MiddlewareFactory, ContainerInterface): void)|ContainerInterface|scalar|null */
         return require $file;
-    }
-
-    /**
-     * @throws BootstrapException
-     */
-    private function middlewareFactory(mixed $service): MiddlewareFactory
-    {
-        if (! $service instanceof MiddlewareFactory) {
-            throw new BootstrapException(sprintf(
-                'The container service "%s" is not a middleware factory.',
-                MiddlewareFactory::class,
-            ));
-        }
-
-        return $service;
     }
 }

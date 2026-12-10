@@ -48,7 +48,7 @@ final class WorkerBootstrapTest extends TestCase
         $this->writeContainer("'not a handler'");
 
         $this->expectException(BootstrapException::class);
-        $this->expectExceptionMessage('is not a request handler');
+        $this->expectExceptionMessage('Expected "Psr\Http\Server\RequestHandlerInterface"');
 
         $this->bootstrap()->boot();
     }
@@ -79,7 +79,7 @@ final class WorkerBootstrapTest extends TestCase
         $this->writeContainer(self::HANDLER, factory: "'not a factory'");
 
         $this->expectException(BootstrapException::class);
-        $this->expectExceptionMessage('is not a middleware factory');
+        $this->expectExceptionMessage('Expected "Mezzio\MiddlewareFactory"');
 
         $this->bootstrap()->boot();
     }

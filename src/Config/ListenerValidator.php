@@ -7,19 +7,16 @@ namespace Webware\Async\Config;
 use Webware\Async\Exception\ConfigurationException;
 
 use function array_key_exists;
-use function in_array;
 use function sprintf;
 
 /**
- * @type Listener = array{host: ?string, port: ?int, path: ?string, protocol: string, tls: bool}
- * @type RawListener = array{host?: string, port?: int, path?: string, protocol?: string, tls?: bool}
+ * @type Listener = array{host: ?string, port: ?int, path: ?string, protocol: 'http1'|'http2'|'http3'|'unix', tls: bool}
+ * @type RawListener = array{host?: string, port?: int, path?: string, protocol?: 'http1'|'http2'|'http3'|'unix', tls?: bool}
  *
  * @internal
  */
 final readonly class ListenerValidator
 {
-    private const array PROTOCOLS = ['http1', 'http2', 'http3', 'unix'];
-
     /**
      * @param list<RawListener> $entries
      * @return list<Listener>
@@ -61,9 +58,6 @@ final readonly class ListenerValidator
     private function normalise(int $index, array $entry): array
     {
         $protocol = $entry['protocol'] ?? 'http1';
-        if (! in_array($protocol, self::PROTOCOLS, strict: true)) {
-            throw new ConfigurationException(sprintf('Listener %d: unknown protocol "%s".', $index, $protocol));
-        }
 
         if ('unix' === $protocol) {
             $path = $entry['path'] ?? null;
