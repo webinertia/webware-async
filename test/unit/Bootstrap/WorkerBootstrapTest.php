@@ -45,7 +45,7 @@ final class WorkerBootstrapTest extends TestCase
     #[Test]
     public function failsWhenTheApplicationIsNotARequestHandler(): void
     {
-        $this->writeContainer('new stdClass()');
+        $this->writeContainer("'not a handler'");
 
         $this->expectException(BootstrapException::class);
         $this->expectExceptionMessage('is not a request handler');
@@ -76,7 +76,7 @@ final class WorkerBootstrapTest extends TestCase
     #[Test]
     public function failsWhenTheMiddlewareFactoryIsNotAMiddlewareFactory(): void
     {
-        $this->writeContainer(self::HANDLER, factory: 'new \stdClass()');
+        $this->writeContainer(self::HANDLER, factory: "'not a factory'");
 
         $this->expectException(BootstrapException::class);
         $this->expectExceptionMessage('is not a middleware factory');
@@ -189,7 +189,7 @@ final class WorkerBootstrapTest extends TestCase
                     return match (\$id) {
                         '{$app}' => \$this->app,
                         '{$factoryId}' => {$factoryObject},
-                        default => new \stdClass(),
+                        default => null,
                     };
                 }
                 public function has(string \$id): bool { return true; }
