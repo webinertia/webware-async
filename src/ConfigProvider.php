@@ -60,7 +60,7 @@ final class ConfigProvider
     {
         return [
             self::LISTENERS              => [],
-            self::WORKERS                => self::WORKERS_AUTO,
+            self::WORKERS                => 1,
             self::MAX_WORKERS            => null,
             self::KEEP_ALIVE_TIMEOUT     => 30,
             self::READ_TIMEOUT           => null,

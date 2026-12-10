@@ -27,7 +27,7 @@ final class ConfigProviderTest extends TestCase
         static::assertSame(
             [
                 'listeners'              => [],
-                'workers'                => 'auto',
+                'workers'                => 1,
                 'max_workers'            => null,
                 'keep_alive_timeout'     => 30,
                 'read_timeout'           => null,
@@ -63,7 +63,7 @@ final class ConfigProviderTest extends TestCase
     {
         $defaults = ConfigProvider::defaults();
 
-        static::assertSame(ConfigProvider::WORKERS_AUTO, $defaults[ConfigProvider::WORKERS]);
+        static::assertSame(1, $defaults[ConfigProvider::WORKERS], 'A pool is opt-in.');
         static::assertFalse($defaults[ConfigProvider::HOT_RELOAD]['enabled']);
         static::assertSame('warn', $defaults[ConfigProvider::LOG]['severity']);
         static::assertSame(
