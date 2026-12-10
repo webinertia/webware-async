@@ -52,10 +52,10 @@ description: "Task list for the Mezzio async runtime"
 - [X] T021 [US2] `Http\RequestDispatcher` with no `try` of its own: it must not catch `HttpException` or `AsyncCancellation` and must not write a response for a failure (FR-007). It is free of class declarations (FR-022)
 - [X] T021a [US2] Integration test: a handler that throws, and one that hits a fatal error, each get a 500 from the extension and the next request is answered (SC-004)
 - [ ] T022 [US2] Contract tests for scenarios 1 to 6 of US2 through interface fakes
-- [ ] T023 [US2] Update README: remove the stale "REMOTE_ADDR not available" and scheme limitations; document that forwarded headers are the application's concern
+- [X] T023 [US2] Update README: remove the stale "REMOTE_ADDR not available" and scheme limitations; document that forwarded headers are the application's concern
 - [ ] T023a [US2] `Http\ResponseEmitter` must not catch `HttpException` or `AsyncCancellation`; add a test proving cancellation propagates
 - [ ] T023b [US2] Emit with `abort()` when a streamed body fails mid-write; test both buffered and streamed modes. Pick one body mode per response, because mixing them throws
-- [ ] T023c [US2] Implement the `ErrorHandler` delegator (FR-021, clarified option B) and prove it with the real `ErrorHandler` service and a client abort: the listener count seen by an application listener for a 499 disconnect is zero, an ordinary exception is still reported, and the response behaviour is unchanged. If `ErrorHandler` cannot be wrapped without changing the application's listeners, record that and document a filter instead
+- [X] T023c [US2] Implement the `ErrorHandler` delegator (FR-021, clarified option B) and prove it with the real `ErrorHandler` service and a client abort: the listener count seen by an application listener for a 499 disconnect is zero, an ordinary exception is still reported, and the response behaviour is unchanged. If `ErrorHandler` cannot be wrapped without changing the application's listeners, record that and document a filter instead. Done as a service replacement, per owner direction: Stratigility's `ErrorHandler` is `@final` and a delegator would hand an application's own delegator a service it cannot attach to. `ClientDisconnectErrorHandler` builds the handler Mezzio builds, forwards `attachListener()`, answers the 499 itself and reports every other throwable. Two integration tests prove both directions, and the README documents the replaced service
 
 ## Phase 5: US4 Console (P2)
 

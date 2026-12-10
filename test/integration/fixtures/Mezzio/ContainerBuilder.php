@@ -10,6 +10,7 @@ use Laminas\Diactoros\ConfigProvider as DiactorosConfigProvider;
 use Laminas\HttpHandlerRunner\ConfigProvider as HandlerRunnerConfigProvider;
 use Laminas\ServiceManager\AbstractFactory\ReflectionBasedAbstractFactory;
 use Laminas\ServiceManager\ServiceManager;
+use Laminas\Stratigility\Middleware\ErrorHandler;
 use Mezzio\ConfigProvider as MezzioConfigProvider;
 use Mezzio\Router\ConfigProvider as RouterConfigProvider;
 use Mezzio\Router\FastRouteRouter\ConfigProvider as FastRouteConfigProvider;
@@ -43,17 +44,27 @@ final readonly class ContainerBuilder
             EventConfigProvider::class,
             new ArrayProvider([
                 'dependencies' => [
-                    'invokables' => [WorkerIdentity::class => WorkerIdentity::class],
-                    'factories'  => [
-                        PingHandler::class       => ReflectionBasedAbstractFactory::class,
-                        SlowHandler::class       => ReflectionBasedAbstractFactory::class,
-                        ThrowingHandler::class   => ReflectionBasedAbstractFactory::class,
-                        FatalHandler::class      => ReflectionBasedAbstractFactory::class,
-                        RecordingListener::class => ReflectionBasedAbstractFactory::class,
-                        EventDispatcher::class   => ReflectionBasedAbstractFactory::class,
-                        FormHandler::class       => ReflectionBasedAbstractFactory::class,
-                        RedirectHandler::class   => ReflectionBasedAbstractFactory::class,
+                    'delegators' => [
+                        ErrorHandler::class => [ErrorHandlerListenerDelegator::class],
                     ],
+                    'invokables' => [WorkerIdentity::class => WorkerIdentity::class],
+                    'factories' =>
+                        [
+                            PingHandler::class            => ReflectionBasedAbstractFactory::class,
+                            RecordingErrorListener::class => ReflectionBasedAbstractFactory::class,
+                            SlowHandler::class            => ReflectionBasedAbstractFactory::class,
+                            ThrowingHandler::class        => ReflectionBasedAbstractFactory::class,
+                            FatalHandler::class           => ReflectionBasedAbstractFactory::class,
+                            RecordingListener::class      => ReflectionBasedAbstractFactory::class,
+                            EventDispatcher::class        => ReflectionBasedAbstractFactory::class,
+                            FormHandler::class            => ReflectionBasedAbstractFactory::class,
+                            RedirectHandler::class        => ReflectionBasedAbstractFactory::class,
+                        ]
+                            + (
+                                false === getenv('ASYNC_WITHOUT_DISCONNECT_HANDLER')
+                                    ? []
+                                    : [ErrorHandler::class => PlainErrorHandlerFactory::class]
+                            ),
                 ],
                 AsyncConfigProvider::HTTP_SERVER =>
                     [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Webware\Async;
 
+use Laminas\Stratigility\Middleware\ErrorHandler;
 use Webware\Async\Bootstrap\Container\WorkerBootstrapFactory;
 use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\Console\AsyncReloadCommand;
@@ -14,6 +15,7 @@ use Webware\Async\Console\Container\AsyncReloadCommandFactory;
 use Webware\Async\Console\Container\AsyncStartCommandFactory;
 use Webware\Async\Console\Container\AsyncStatusCommandFactory;
 use Webware\Async\Console\Container\AsyncStopCommandFactory;
+use Webware\Async\Http\Container\ClientDisconnectErrorHandlerFactory;
 use Webware\Async\Launcher\Container\ServerLauncherFactory;
 use Webware\Async\Launcher\ServerLauncher;
 use Webware\Async\Process\Container\PidFileFactory;
@@ -112,7 +114,14 @@ final class ConfigProvider
     /**
      * Only the command line starts a server, so the services are not registered for web requests.
      *
-     * @return array{invokables: array<class-string, class-string>, factories: array<class-string, class-string>}
+     * The error handler is replaced rather than delegated to, because a disconnect has to be answered before the
+     * application's error listeners see it. A delegator cannot do that: the service an application's own delegator
+     * receives must still be the error handler it attaches its listeners to.
+     *
+     * @return array{
+     *     invokables: array<class-string, class-string>,
+     *     factories: array<class-string, class-string>,
+     * }
      */
     public function dependencies(): array
     {
@@ -121,6 +130,7 @@ final class ConfigProvider
                 SignallerInterface::class => PosixSignaller::class,
             ],
             'factories'  => [
+                ErrorHandler::class           => ClientDisconnectErrorHandlerFactory::class,
                 ServerAdapterInterface::class => ServerAdapterFactory::class,
                 ServerLauncher::class         => ServerLauncherFactory::class,
                 WorkerBootstrap::class        => WorkerBootstrapFactory::class,
