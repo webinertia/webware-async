@@ -55,6 +55,8 @@ final readonly class ContainerBuilder
                             SlowHandler::class            => ReflectionBasedAbstractFactory::class,
                             ThrowingHandler::class        => ReflectionBasedAbstractFactory::class,
                             FatalHandler::class           => ReflectionBasedAbstractFactory::class,
+                            StatusHandler::class          => ReflectionBasedAbstractFactory::class,
+                            BrokenStreamHandler::class    => ReflectionBasedAbstractFactory::class,
                             RecordingListener::class      => ReflectionBasedAbstractFactory::class,
                             EventDispatcher::class        => ReflectionBasedAbstractFactory::class,
                             FormHandler::class            => ReflectionBasedAbstractFactory::class,
