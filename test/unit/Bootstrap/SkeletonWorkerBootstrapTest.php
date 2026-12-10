@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WebwareTest\Async\Bootstrap;
 
 use Mezzio\Application;
+use Mezzio\MiddlewareFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -68,6 +69,17 @@ final class SkeletonWorkerBootstrapTest extends TestCase
     {
         $this->expectException(BootstrapException::class);
         $this->expectExceptionMessage('does not exist');
+
+        $this->bootstrap()->boot();
+    }
+
+    #[Test]
+    public function failsWhenTheMiddlewareFactoryIsNotAMiddlewareFactory(): void
+    {
+        $this->writeContainer(self::HANDLER, factory: 'new \stdClass()');
+
+        $this->expectException(BootstrapException::class);
+        $this->expectExceptionMessage('is not a middleware factory');
 
         $this->bootstrap()->boot();
     }
@@ -162,17 +174,23 @@ final class SkeletonWorkerBootstrapTest extends TestCase
         static::assertNotFalse(file_put_contents("{$this->root}/config/{$name}.php", $contents));
     }
 
-    private function writeContainer(string $application, string $throws = 'false'): void
+    private function writeContainer(string $application, string $throws = 'false', ?string $factory = null): void
     {
-        $app = Application::class;
+        $app           = Application::class;
+        $factoryId     = MiddlewareFactory::class;
+        $factoryObject = $factory ?? 'new \Mezzio\MiddlewareFactory(new \Mezzio\MiddlewareContainer($this))';
 
         $this->write('container', <<<PHP
             <?php
             return new class({$application}, {$throws}) implements \Psr\Container\ContainerInterface {
-                public function __construct(private object \$app, private bool \$throw) {}
+                public function __construct(private mixed \$app, private bool \$throw) {}
                 public function get(string \$id): mixed {
                     if (\$this->throw) { throw new class('no such service') extends \RuntimeException implements \Psr\Container\NotFoundExceptionInterface {}; }
-                    return '{$app}' === \$id ? \$this->app : new \stdClass();
+                    return match (\$id) {
+                        '{$app}' => \$this->app,
+                        '{$factoryId}' => {$factoryObject},
+                        default => new \stdClass(),
+                    };
                 }
                 public function has(string \$id): bool { return true; }
             };

@@ -64,23 +64,13 @@ final readonly class SkeletonWorkerBootstrap implements WorkerBootstrapInterface
         $container = $this->container();
 
         try {
-            /** @var object $app */
-            $app = $container->get(Application::class);
-
-            /** @var object $factory */
-            $factory = $container->get(MiddlewareFactory::class);
+            $app     = $this->application($container->get(Application::class));
+            $factory = $this->middlewareFactory($container->get(MiddlewareFactory::class));
         } catch (ContainerExceptionInterface|NotFoundExceptionInterface $exception) {
             throw new BootstrapException(
                 sprintf('Bootstrap failed: %s', $exception->getMessage()),
                 previous: $exception,
             );
-        }
-
-        if (! $app instanceof RequestHandlerInterface) {
-            throw new BootstrapException(sprintf(
-                'The container service "%s" is not a request handler.',
-                Application::class,
-            ));
         }
 
         $this->apply($this->paths['pipeline'], $app, $factory, $container);
@@ -96,9 +86,27 @@ final readonly class SkeletonWorkerBootstrap implements WorkerBootstrapInterface
     /**
      * @throws BootstrapException
      */
-    private function apply(string $file, object $app, object $factory, ContainerInterface $container): void
+    private function application(mixed $service): RequestHandlerInterface
     {
-        /** @var (callable(object, object, ContainerInterface): void)|scalar|null $callable */
+        if (! $service instanceof RequestHandlerInterface) {
+            throw new BootstrapException(sprintf(
+                'The container service "%s" is not a request handler.',
+                Application::class,
+            ));
+        }
+
+        return $service;
+    }
+
+    /**
+     * @throws BootstrapException
+     */
+    private function apply(
+        string $file,
+        RequestHandlerInterface $app,
+        MiddlewareFactory $factory,
+        ContainerInterface $container,
+    ): void {
         $callable = $this->load($file);
         if (! is_callable($callable)) {
             throw new BootstrapException(sprintf('"%s" must return a callable.', $file));
@@ -122,7 +130,7 @@ final readonly class SkeletonWorkerBootstrap implements WorkerBootstrapInterface
     }
 
     /**
-     * @return (callable(object, object, ContainerInterface): void)|ContainerInterface|scalar|null
+     * @return (callable(RequestHandlerInterface, MiddlewareFactory, ContainerInterface): void)|ContainerInterface|scalar|null
      * @throws BootstrapException
      */
     private function load(string $file): mixed
@@ -131,7 +139,22 @@ final readonly class SkeletonWorkerBootstrap implements WorkerBootstrapInterface
             throw new BootstrapException(sprintf('Bootstrap file "%s" does not exist.', $file));
         }
 
-        /** @var (callable(object, object, ContainerInterface): void)|ContainerInterface|scalar|null */
+        /** @var (callable(RequestHandlerInterface, MiddlewareFactory, ContainerInterface): void)|ContainerInterface|scalar|null */
         return require $file;
+    }
+
+    /**
+     * @throws BootstrapException
+     */
+    private function middlewareFactory(mixed $service): MiddlewareFactory
+    {
+        if (! $service instanceof MiddlewareFactory) {
+            throw new BootstrapException(sprintf(
+                'The container service "%s" is not a middleware factory.',
+                MiddlewareFactory::class,
+            ));
+        }
+
+        return $service;
     }
 }
