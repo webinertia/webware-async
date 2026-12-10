@@ -31,6 +31,25 @@ final class AsyncStartCommandTest extends TestCase
         yield 'empty host' => [['--host' => '']];
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function portLimits(): iterable
+    {
+        yield 'first' => ['1'];
+        yield 'last' => ['65535'];
+    }
+
+    #[Test]
+    #[DataProvider('portLimits')]
+    public function acceptsTheFirstAndLastPort(string $port): void
+    {
+        $launcher = new RecordingLauncher();
+
+        static::assertSame(0, new CommandTester(new AsyncStartCommand($launcher))->execute(['--port' => $port]));
+        static::assertSame([ConfigProvider::LISTENERS => [['port' => (int) $port]]], $launcher->received);
+    }
+
     #[Test]
     public function mapsAPortAloneToTheFirstListener(): void
     {

@@ -135,9 +135,20 @@ final class WorkerBootstrapTest extends TestCase
     }
 
     #[Test]
+    public function wrapsContainerExceptions(): void
+    {
+        $this->writeContainer(self::HANDLER, exception: 'container');
+
+        $this->expectException(BootstrapException::class);
+        $this->expectExceptionMessage('Bootstrap failed: wiring error');
+
+        $this->bootstrap()->boot();
+    }
+
+    #[Test]
     public function wrapsContainerFailures(): void
     {
-        $this->writeContainer(self::HANDLER, throws: 'true');
+        $this->writeContainer(self::HANDLER, exception: 'not_found');
 
         $this->expectException(BootstrapException::class);
         $this->expectExceptionMessage('Bootstrap failed: no such service');
@@ -174,18 +185,26 @@ final class WorkerBootstrapTest extends TestCase
         static::assertNotFalse(file_put_contents("{$this->root}/config/{$name}.php", $contents));
     }
 
-    private function writeContainer(string $application, string $throws = 'false', ?string $factory = null): void
+    private function writeContainer(string $application, string $exception = 'none', ?string $factory = null): void
     {
         $app           = Application::class;
         $factoryId     = MiddlewareFactory::class;
         $factoryObject = $factory ?? 'new \Mezzio\MiddlewareFactory(new \Mezzio\MiddlewareContainer($this))';
 
+        $throw = match ($exception) {
+            'not_found'
+                => 'throw new class(\'no such service\') extends \RuntimeException implements \Psr\Container\NotFoundExceptionInterface {};',
+            'container'
+                => 'throw new class(\'wiring error\') extends \RuntimeException implements \Psr\Container\ContainerExceptionInterface {};',
+            default => '',
+        };
+
         $this->write('container', <<<PHP
             <?php
-            return new class({$application}, {$throws}) implements \Psr\Container\ContainerInterface {
-                public function __construct(private mixed \$app, private bool \$throw) {}
+            return new class({$application}) implements \Psr\Container\ContainerInterface {
+                public function __construct(private mixed \$app) {}
                 public function get(string \$id): mixed {
-                    if (\$this->throw) { throw new class('no such service') extends \RuntimeException implements \Psr\Container\NotFoundExceptionInterface {}; }
+                    {$throw}
                     return match (\$id) {
                         '{$app}' => \$this->app,
                         '{$factoryId}' => {$factoryObject},

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "43bde327f94023aecfb16bc61cf05e20",
+    "content-hash": "26f48deb5a6dec283bda20e33741f2b4",
     "packages": [
         {
             "name": "laminas/laminas-diactoros",
@@ -2752,6 +2752,64 @@
             },
             "time": "2026-11-22T09:29:50+00:00",
             "published-time": "2026-11-22T09:32:00+00:00"
+        },
+        {
+            "name": "webware/webware-filewriter",
+            "version": "1.0.0-alpha.6",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/webinertia/webware-filewriter.git",
+                "reference": "67eafeb8416a2fa42edcabab424af387fdde54d6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/webinertia/webware-filewriter/zipball/67eafeb8416a2fa42edcabab424af387fdde54d6",
+                "reference": "67eafeb8416a2fa42edcabab424af387fdde54d6",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.1 || ~8.5.0 || ~8.6.0",
+                "php-standard-library/file": "^6.4.2",
+                "php-standard-library/filesystem": "^6.4.2"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35.0",
+                "phpbench/phpbench": "^1.7",
+                "phpunit/phpunit": "^13.4.4",
+                "roave/backward-compatibility-check": "^8.21.0",
+                "roave/security-advisories": "dev-master",
+                "webware/webware-tools": "^1.1.4"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Webware\\FileWriter\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Joey Smith",
+                    "email": "jsmith@webinertia.net",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Atomic file writer and directory-tree writer for the Webware ecosystem",
+            "keywords": [
+                "atomic",
+                "file",
+                "webware",
+                "writer"
+            ],
+            "support": {
+                "issues": "https://github.com/webinertia/webware-filewriter/issues",
+                "source": "https://github.com/webinertia/webware-filewriter/tree/1.0.0-alpha.6"
+            },
+            "time": "2026-11-22T09:29:54+00:00",
+            "published-time": "2026-11-22T09:32:03+00:00"
         }
     ],
     "packages-dev": [
@@ -9969,64 +10027,6 @@
             "published-time": "2026-11-22T09:31:51+00:00"
         },
         {
-            "name": "webware/webware-filewriter",
-            "version": "1.0.0-alpha.6",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/webinertia/webware-filewriter.git",
-                "reference": "67eafeb8416a2fa42edcabab424af387fdde54d6"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/webinertia/webware-filewriter/zipball/67eafeb8416a2fa42edcabab424af387fdde54d6",
-                "reference": "67eafeb8416a2fa42edcabab424af387fdde54d6",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.1 || ~8.5.0 || ~8.6.0",
-                "php-standard-library/file": "^6.4.2",
-                "php-standard-library/filesystem": "^6.4.2"
-            },
-            "require-dev": {
-                "infection/infection": "^0.35.0",
-                "phpbench/phpbench": "^1.7",
-                "phpunit/phpunit": "^13.4.4",
-                "roave/backward-compatibility-check": "^8.21.0",
-                "roave/security-advisories": "dev-master",
-                "webware/webware-tools": "^1.1.4"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Webware\\FileWriter\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "BSD-3-Clause"
-            ],
-            "authors": [
-                {
-                    "name": "Joey Smith",
-                    "email": "jsmith@webinertia.net",
-                    "role": "Developer"
-                }
-            ],
-            "description": "Atomic file writer and directory-tree writer for the Webware ecosystem",
-            "keywords": [
-                "atomic",
-                "file",
-                "webware",
-                "writer"
-            ],
-            "support": {
-                "issues": "https://github.com/webinertia/webware-filewriter/issues",
-                "source": "https://github.com/webinertia/webware-filewriter/tree/1.0.0-alpha.6"
-            },
-            "time": "2026-11-22T09:29:54+00:00",
-            "published-time": "2026-11-22T09:32:03+00:00"
-        },
-        {
             "name": "webware/webware-tools",
             "version": "2.1.1",
             "source": {
@@ -10077,7 +10077,8 @@
     "stability-flags": {
         "roave/security-advisories": 20,
         "webware/webware-console": 15,
-        "webware/webware-event": 15
+        "webware/webware-event": 15,
+        "webware/webware-filewriter": 15
     },
     "prefer-stable": true,
     "prefer-lowest": false,

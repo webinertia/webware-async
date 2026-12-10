@@ -19,6 +19,7 @@ use WebwareTest\Async\Process\FakeSignaller;
 
 use function is_dir;
 use function is_file;
+use function microtime;
 use function rmdir;
 use function sys_get_temp_dir;
 use function uniqid;
@@ -58,6 +59,7 @@ final class ServerControlCommandsTest extends TestCase
 
         static::assertSame(AsyncReloadCommand::EXIT_SINGLE_WORKER, $tester->execute([]));
         static::assertSame([], $signaller->signals);
+        static::assertStringContainsString('reloads only a worker pool', $tester->getDisplay());
     }
 
     #[Test]
@@ -66,6 +68,7 @@ final class ServerControlCommandsTest extends TestCase
         $tester = new CommandTester(new AsyncReloadCommand(new RunState($this->pidFile, new FakeSignaller())));
 
         static::assertSame(AsyncReloadCommand::EXIT_NOT_RUNNING, $tester->execute([]));
+        static::assertStringContainsString('not running', $tester->getDisplay());
     }
 
     #[Test]
@@ -136,8 +139,12 @@ final class ServerControlCommandsTest extends TestCase
 
         $tester = new CommandTester(new AsyncStopCommand(new RunState($this->pidFile, $signaller)));
 
+        $start = microtime(true);
         static::assertSame(AsyncStopCommand::EXIT_TIMEOUT, $tester->execute(['--timeout' => '1']));
+        static::assertGreaterThanOrEqual(0.9, microtime(true) - $start, 'It must poll for the whole timeout.');
         static::assertStringContainsString('did not exit within 1 seconds', $tester->getDisplay());
+        // One check to find the server, then one per 100 ms poll for one second.
+        static::assertSame(11, $signaller->livenessChecks);
     }
 
     /**
@@ -157,6 +164,7 @@ final class ServerControlCommandsTest extends TestCase
 
         static::assertSame(1, $tester->execute($options));
         static::assertSame([], $signaller->signals);
+        static::assertStringContainsString('--timeout option must be a positive integer', $tester->getDisplay());
     }
 
     #[Test]

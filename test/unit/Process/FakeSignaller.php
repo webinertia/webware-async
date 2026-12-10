@@ -17,6 +17,8 @@ final class FakeSignaller implements SignallerInterface
     /** @var list<array{int, int}> */
     public array $signals = [];
 
+    public int $livenessChecks = 0;
+
     /**
      * @param list<int> $running the pids that exist
      * @param int $exitAfter a signalled process stops running after this many liveness checks, or never when 0
@@ -31,6 +33,8 @@ final class FakeSignaller implements SignallerInterface
     #[Override]
     public function isRunning(int $pid): bool
     {
+        ++$this->livenessChecks;
+
         if ([] !== $this->signals && $this->exitAfter > 0 && ++$this->checks > $this->exitAfter) {
             $this->running = [];
         }

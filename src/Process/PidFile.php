@@ -15,11 +15,15 @@ use Psl\Json\Exception\ExceptionInterface as JsonException;
 use Psl\Type;
 use Psl\Type\Exception\Exception as TypeException;
 use Webware\Async\Exception\ProcessControlException;
+use Webware\FileWriter\Exception\ExceptionInterface as FileWriterException;
+use Webware\FileWriter\FileWriter;
 
 use function sprintf;
 
 /**
  * The server's pid file: a JSON record of the process id, the worker count and the listeners.
+ *
+ * Written through webware-filewriter, so a reader sees either the previous record or the new one.
  */
 final readonly class PidFile
 {
@@ -80,13 +84,11 @@ final readonly class PidFile
     public function write(PidRecord $record): void
     {
         try {
-            Filesystem\create_directory_for_file($this->path);
-            File\write(
+            FileWriter::writeTree(
                 $this->path,
                 Json\encode(['pid' => $record->pid, 'workers' => $record->workers, 'listeners' => $record->listeners]),
-                File\WriteMode::Truncate,
             );
-        } catch (CancelledException|FileException|FilesystemException|JsonException $exception) {
+        } catch (FileException|FileWriterException|FilesystemException|JsonException $exception) {
             throw new ProcessControlException(
                 sprintf('The pid file "%s" cannot be written: %s', $this->path, $exception->getMessage()),
                 previous: $exception,

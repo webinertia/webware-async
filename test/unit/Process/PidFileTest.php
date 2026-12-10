@@ -54,6 +54,32 @@ final class PidFileTest extends TestCase
     }
 
     #[Test]
+    public function aPathThatIsADirectoryIsReportedAsUnreadable(): void
+    {
+        mkdir($this->dir, permissions: 0o777, recursive: true);
+
+        $this->expectException(ProcessControlException::class);
+        $this->expectExceptionMessage('cannot be read');
+
+        new PidFile($this->dir)->read();
+    }
+
+    #[Test]
+    public function aWriteThatCannotReplaceTheTargetIsReported(): void
+    {
+        mkdir($this->dir, permissions: 0o777, recursive: true);
+
+        $this->expectException(ProcessControlException::class);
+        $this->expectExceptionMessage('cannot be written');
+
+        new PidFile($this->dir)->write(new PidRecord(
+            pid      : 1,
+            workers  : 1,
+            listeners: [],
+        ));
+    }
+
+    #[Test]
     public function overwritesAShorterRecordCompletely(): void
     {
         $file = new PidFile("{$this->dir}/server.pid");
