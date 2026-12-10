@@ -15,6 +15,43 @@ use function array_keys;
 final class ConfigProviderTest extends TestCase
 {
     #[Test]
+    public function defaultsAreExactlyTheDocumentedValues(): void
+    {
+        static::assertSame(
+            [
+                'listeners'          => [['host' => '0.0.0.0', 'port' => 8080, 'protocol' => 'http1', 'tls' => false]],
+                'workers'            => 'auto',
+                'max_workers'        => null,
+                'keep_alive_timeout' => 30,
+                'read_timeout'       => null,
+                'write_timeout'      => null,
+                'shutdown_timeout'   => 10,
+                'max_body_size'      => 10_485_760,
+                'max_connections'    => null,
+                'max_inflight_requests'  => null,
+                'backpressure_target_ms' => 20,
+                'compression'            => ['enabled' => true],
+                'trusted_proxies'        => [],
+                'tls'                    => null,
+                'static'                 => [],
+                'hot_reload'             => [
+                    'enabled'     => false,
+                    'paths'       => [],
+                    'extensions'  => ['php'],
+                    'debounce_ms' => 300,
+                    'max_hold_ms' => 2000,
+                ],
+                'stream_threshold'       => 1_048_576,
+                'bootstrap' => ['autoload' => null, 'container' => null, 'pipeline' => null, 'routes' => null],
+                'pid_file'  => 'data/async/server.pid',
+                'reset'     => [],
+                'log'       => ['severity' => 'warn', 'sinks' => [['type' => 'stderr', 'format' => 'pretty']]],
+            ],
+            ConfigProvider::defaults(),
+        );
+    }
+
+    #[Test]
     public function defaultsAreSafeForProduction(): void
     {
         $defaults = ConfigProvider::defaults();
