@@ -12,10 +12,22 @@ use ReflectionClass;
 use Webware\Async\Bootstrap\Container\WorkerBootstrapFactory;
 use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\ConfigProvider;
+use Webware\Async\Console\AsyncReloadCommand;
 use Webware\Async\Console\AsyncStartCommand;
+use Webware\Async\Console\AsyncStatusCommand;
+use Webware\Async\Console\AsyncStopCommand;
+use Webware\Async\Console\Container\AsyncReloadCommandFactory;
 use Webware\Async\Console\Container\AsyncStartCommandFactory;
+use Webware\Async\Console\Container\AsyncStatusCommandFactory;
+use Webware\Async\Console\Container\AsyncStopCommandFactory;
 use Webware\Async\Launcher\Container\ServerLauncherFactory;
 use Webware\Async\Launcher\ServerLauncher;
+use Webware\Async\Process\Container\PidFileFactory;
+use Webware\Async\Process\Container\RunStateFactory;
+use Webware\Async\Process\PidFile;
+use Webware\Async\Process\PosixSignaller;
+use Webware\Async\Process\RunState;
+use Webware\Async\Process\SignallerInterface;
 use Webware\Async\Server\ServerAdapterInterface;
 use Webware\Async\Server\TrueAsyncServerAdapter;
 use Webware\Console\ConsoleInterface;
@@ -93,14 +105,22 @@ final class ConfigProviderTest extends TestCase
 
         static::assertSame($provider->dependencies(), $config['dependencies']);
         static::assertSame(
-            TrueAsyncServerAdapter::class,
-            $config['dependencies']['invokables'][ServerAdapterInterface::class],
+            [
+                ServerAdapterInterface::class => TrueAsyncServerAdapter::class,
+                SignallerInterface::class     => PosixSignaller::class,
+            ],
+            $config['dependencies']['invokables'],
         );
         static::assertSame(
             [
-                ServerLauncher::class    => ServerLauncherFactory::class,
-                WorkerBootstrap::class   => WorkerBootstrapFactory::class,
-                AsyncStartCommand::class => AsyncStartCommandFactory::class,
+                ServerLauncher::class     => ServerLauncherFactory::class,
+                WorkerBootstrap::class    => WorkerBootstrapFactory::class,
+                AsyncStartCommand::class  => AsyncStartCommandFactory::class,
+                AsyncStopCommand::class   => AsyncStopCommandFactory::class,
+                AsyncReloadCommand::class => AsyncReloadCommandFactory::class,
+                AsyncStatusCommand::class => AsyncStatusCommandFactory::class,
+                PidFile::class            => PidFileFactory::class,
+                RunState::class           => RunStateFactory::class,
             ],
             $config['dependencies']['factories'],
         );
@@ -112,7 +132,14 @@ final class ConfigProviderTest extends TestCase
         $config = new ConfigProvider()();
 
         static::assertSame(
-            ['commands' => ['async:start' => AsyncStartCommand::class]],
+            [
+                'commands' => [
+                    'async:start'  => AsyncStartCommand::class,
+                    'async:stop'   => AsyncStopCommand::class,
+                    'async:reload' => AsyncReloadCommand::class,
+                    'async:status' => AsyncStatusCommand::class,
+                ],
+            ],
             $config[ConsoleInterface::class],
         );
     }

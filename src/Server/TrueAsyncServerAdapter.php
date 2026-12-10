@@ -10,6 +10,7 @@ use Override;
 use Throwable;
 use TrueAsync\HttpServer;
 use TrueAsync\HttpServerConfig;
+use TrueAsync\StaticHandler;
 
 use function Async\await;
 use function Async\signal;
@@ -22,10 +23,17 @@ use function Async\spawn;
  */
 final readonly class TrueAsyncServerAdapter implements ServerAdapterInterface
 {
+    /**
+     * @param list<StaticHandler> $staticHandlers
+     */
     #[Override]
-    public function start(HttpServerConfig $config, Closure $handler): bool
+    public function start(HttpServerConfig $config, Closure $handler, array $staticHandlers = []): bool
     {
         $server = new HttpServer($config);
+        foreach ($staticHandlers as $staticHandler) {
+            $server->addStaticHandler($staticHandler);
+        }
+
         $server->addHttpHandler($handler);
 
         foreach ([Signal::SIGTERM, Signal::SIGINT, Signal::SIGQUIT] as $signal) {

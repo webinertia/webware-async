@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "33a7e16830bc80535cae52782ef65b78",
+    "content-hash": "26f48deb5a6dec283bda20e33741f2b4",
     "packages": [
         {
             "name": "laminas/laminas-diactoros",
@@ -159,6 +159,149 @@
             "published-time": "2026-09-09T16:24:30+00:00"
         },
         {
+            "name": "php-standard-library/async",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/async.git",
+                "reference": "f3640ac41bbaac82df85f70ad6ecfe3eb8afcc00"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/async/zipball/f3640ac41bbaac82df85f70ad6ecfe3eb8afcc00",
+                "reference": "f3640ac41bbaac82df85f70ad6ecfe3eb8afcc00",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "php-standard-library/date-time": "^6.4",
+                "php-standard-library/default": "^6.0",
+                "php-standard-library/foundation": "^6.0",
+                "php-standard-library/promise": "^6.0",
+                "revolt/event-loop": "^1.0.8"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "php-standard-library/dict": "^6.0",
+                "php-standard-library/result": "^6.0",
+                "php-standard-library/str": "^6.0",
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Psl/bootstrap.php"
+                ],
+                "psr-4": {
+                    "Psl\\Async\\": "src/Psl/Async/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "Fiber-based structured concurrency using cooperative multitasking",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "Fibers",
+                "async",
+                "concurrency",
+                "cooperative-multitasking"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/async/tree/6.4.2"
+            },
+            "time": "2026-10-27T23:29:50+00:00",
+            "published-time": "2026-10-28T15:57:51+00:00"
+        },
+        {
+            "name": "php-standard-library/channel",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/channel.git",
+                "reference": "22f75128a88356cacc837160b592495eeca50742"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/channel/zipball/22f75128a88356cacc837160b592495eeca50742",
+                "reference": "22f75128a88356cacc837160b592495eeca50742",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "php-standard-library/async": "^6.4",
+                "php-standard-library/foundation": "^6.0",
+                "revolt/event-loop": "^1.0.8"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "php-standard-library/date-time": "^6.0",
+                "php-standard-library/file": "^6.0",
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Psl/bootstrap.php"
+                ],
+                "psr-4": {
+                    "Psl\\Channel\\": "src/Psl/Channel/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "Message-passing channels for async communication, inspired by Go and Rust",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "async",
+                "channel",
+                "concurrency",
+                "message-passing"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/channel/tree/6.4.2"
+            },
+            "time": "2026-10-27T23:29:50+00:00",
+            "published-time": "2026-10-28T15:57:51+00:00"
+        },
+        {
             "name": "php-standard-library/collection",
             "version": "6.4.2",
             "source": {
@@ -290,6 +433,79 @@
             },
             "time": "2026-10-27T23:29:50+00:00",
             "published-time": "2026-10-28T15:57:49+00:00"
+        },
+        {
+            "name": "php-standard-library/date-time",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/date-time.git",
+                "reference": "e40e6068ea13e8d3e1b92dc01d4e4a46ba4d3eef"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/date-time/zipball/e40e6068ea13e8d3e1b92dc01d4e4a46ba4d3eef",
+                "reference": "e40e6068ea13e8d3e1b92dc01d4e4a46ba4d3eef",
+                "shasum": ""
+            },
+            "require": {
+                "ext-intl": "*",
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "php-standard-library/comparison": "^6.0",
+                "php-standard-library/default": "^6.0",
+                "php-standard-library/foundation": "^6.0",
+                "php-standard-library/interoperability": "^6.0",
+                "php-standard-library/locale": "^6.0"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "php-standard-library/json": "^6.0",
+                "php-standard-library/math": "^6.0",
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Psl/bootstrap.php"
+                ],
+                "psr-4": {
+                    "Psl\\DateTime\\": "src/Psl/DateTime/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "Immutable, timezone-aware date and time types with Duration, Period, and Interval",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "datetime",
+                "duration",
+                "immutable",
+                "timezone"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/date-time/tree/6.4.2"
+            },
+            "time": "2026-10-28T01:24:56+00:00",
+            "published-time": "2026-10-28T15:57:52+00:00"
         },
         {
             "name": "php-standard-library/default",
@@ -487,6 +703,148 @@
             "published-time": "2026-10-28T15:57:49+00:00"
         },
         {
+            "name": "php-standard-library/file",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/file.git",
+                "reference": "a2f3b8030ccfb325b6fa5da3521034b7fca4a2c9"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/file/zipball/a2f3b8030ccfb325b6fa5da3521034b7fca4a2c9",
+                "reference": "a2f3b8030ccfb325b6fa5da3521034b7fca4a2c9",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "php-standard-library/async": "^6.4",
+                "php-standard-library/date-time": "^6.4",
+                "php-standard-library/foundation": "^6.0",
+                "php-standard-library/io": "^6.4"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "php-standard-library/env": "^6.0",
+                "php-standard-library/filesystem": "^6.0",
+                "php-standard-library/os": "^6.0",
+                "php-standard-library/str": "^6.0",
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Psl/bootstrap.php"
+                ],
+                "psr-4": {
+                    "Psl\\File\\": "src/Psl/File/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "Typed file handles for reading and writing with write modes and advisory locking",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "file",
+                "handle",
+                "io"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/file/tree/6.4.2"
+            },
+            "time": "2026-10-27T23:29:50+00:00",
+            "published-time": "2026-10-28T15:57:51+00:00"
+        },
+        {
+            "name": "php-standard-library/filesystem",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/filesystem.git",
+                "reference": "4194f7acb105cf1dd836458a7fa5a72f28fe0e15"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/filesystem/zipball/4194f7acb105cf1dd836458a7fa5a72f28fe0e15",
+                "reference": "4194f7acb105cf1dd836458a7fa5a72f28fe0e15",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "php-standard-library/foundation": "^6.0"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "php-standard-library/env": "^6.0",
+                "php-standard-library/file": "^6.0",
+                "php-standard-library/os": "^6.0",
+                "php-standard-library/str": "^6.0",
+                "php-standard-library/type": "^6.0",
+                "php-standard-library/vec": "^6.0",
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Psl/bootstrap.php"
+                ],
+                "psr-4": {
+                    "Psl\\Filesystem\\": "src/Psl/Filesystem/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "Type-safe functions for file system operations with proper exception handling",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "file-system",
+                "filesystem"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/filesystem/tree/6.4.2"
+            },
+            "time": "2026-10-27T23:29:50+00:00",
+            "published-time": "2026-10-28T15:57:50+00:00"
+        },
+        {
             "name": "php-standard-library/foundation",
             "version": "6.4.2",
             "source": {
@@ -548,6 +906,139 @@
                 "source": "https://github.com/php-standard-library/foundation/tree/6.4.2"
             },
             "time": "2026-10-27T23:29:50+00:00",
+            "published-time": "2026-10-28T15:57:49+00:00"
+        },
+        {
+            "name": "php-standard-library/interoperability",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/interoperability.git",
+                "reference": "01aade5ff983330b796759e99b056821bea6b1b5"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/interoperability/zipball/01aade5ff983330b796759e99b056821bea6b1b5",
+                "reference": "01aade5ff983330b796759e99b056821bea6b1b5",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psl\\Interoperability\\": "src/Psl/Interoperability/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "Interfaces for converting between PSL types and PHP stdlib/intl equivalents",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "conversion",
+                "interoperability"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/interoperability/tree/6.4.2"
+            },
+            "time": "2026-10-27T23:29:50+00:00",
+            "published-time": "2026-10-28T15:57:53+00:00"
+        },
+        {
+            "name": "php-standard-library/io",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/io.git",
+                "reference": "3ee67a62670763598e7ed830b3a1d842d9dafdc0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/io/zipball/3ee67a62670763598e7ed830b3a1d842d9dafdc0",
+                "reference": "3ee67a62670763598e7ed830b3a1d842d9dafdc0",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "php-standard-library/async": "^6.4",
+                "php-standard-library/channel": "^6.4",
+                "php-standard-library/foundation": "^6.0",
+                "php-standard-library/result": "^6.0",
+                "revolt/event-loop": "^1.0.8"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "php-standard-library/date-time": "^6.0",
+                "php-standard-library/os": "^6.0",
+                "php-standard-library/str": "^6.0",
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Psl/bootstrap.php"
+                ],
+                "psr-4": {
+                    "Psl\\IO\\": "src/Psl/IO/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "Handle-based I/O abstractions - composable, testable, and async-ready",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "async",
+                "handle",
+                "io",
+                "stream"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/io/tree/6.4.2"
+            },
+            "time": "2026-10-28T01:24:56+00:00",
             "published-time": "2026-10-28T15:57:49+00:00"
         },
         {
@@ -624,6 +1115,139 @@
             "published-time": "2026-10-28T15:57:48+00:00"
         },
         {
+            "name": "php-standard-library/json",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/json.git",
+                "reference": "3b17984cac8fb9245945552adc85620d7d2a5de2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/json/zipball/3b17984cac8fb9245945552adc85620d7d2a5de2",
+                "reference": "3b17984cac8fb9245945552adc85620d7d2a5de2",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "php-standard-library/foundation": "^6.0",
+                "php-standard-library/type": "^6.4"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "php-standard-library/collection": "^6.0",
+                "php-standard-library/math": "^6.0",
+                "php-standard-library/str": "^6.0",
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Psl/bootstrap.php"
+                ],
+                "psr-4": {
+                    "Psl\\Json\\": "src/Psl/Json/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "JSON encoding and decoding with typed exceptions and sensible defaults",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "decoding",
+                "encoding",
+                "json"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/json/tree/6.4.2"
+            },
+            "time": "2026-10-27T23:29:50+00:00",
+            "published-time": "2026-10-28T15:57:48+00:00"
+        },
+        {
+            "name": "php-standard-library/locale",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/locale.git",
+                "reference": "6fb4a7c5a724254bbda6d91dd3e5c874a9f28f60"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/locale/zipball/6fb4a7c5a724254bbda6d91dd3e5c874a9f28f60",
+                "reference": "6fb4a7c5a724254bbda6d91dd3e5c874a9f28f60",
+                "shasum": ""
+            },
+            "require": {
+                "ext-intl": "*",
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "php-standard-library/str": "^6.0",
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psl\\Locale\\": "src/Psl/Locale/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "Backed enum with 700+ locale identifiers for type-safe internationalization",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "i18n",
+                "internationalization",
+                "locale"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/locale/tree/6.4.2"
+            },
+            "time": "2026-10-27T23:29:50+00:00",
+            "published-time": "2026-10-28T15:57:49+00:00"
+        },
+        {
             "name": "php-standard-library/option",
             "version": "6.4.2",
             "source": {
@@ -689,6 +1313,134 @@
             },
             "time": "2026-10-27T23:29:50+00:00",
             "published-time": "2026-10-28T15:57:51+00:00"
+        },
+        {
+            "name": "php-standard-library/promise",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/promise.git",
+                "reference": "2a4b15be89430761402f96199d13a8c389028d9c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/promise/zipball/2a4b15be89430761402f96199d13a8c389028d9c",
+                "reference": "2a4b15be89430761402f96199d13a8c389028d9c",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psl\\Promise\\": "src/Psl/Promise/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "Promise interface for deferred computations - resolved or rejected",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "async",
+                "deferred",
+                "promise"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/promise/tree/6.4.2"
+            },
+            "time": "2026-10-27T23:29:50+00:00",
+            "published-time": "2026-10-28T15:57:51+00:00"
+        },
+        {
+            "name": "php-standard-library/result",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/result.git",
+                "reference": "74c84e7d64603265bcc66b8bf64ab82513eceb3d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/result/zipball/74c84e7d64603265bcc66b8bf64ab82513eceb3d",
+                "reference": "74c84e7d64603265bcc66b8bf64ab82513eceb3d",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "php-standard-library/foundation": "^6.0",
+                "php-standard-library/promise": "^6.0"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "php-standard-library/fun": "^6.0",
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Psl/bootstrap.php"
+                ],
+                "psr-4": {
+                    "Psl\\Result\\": "src/Psl/Result/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "Result type capturing success or failure as a value for controlled error handling",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "error-handling",
+                "monad",
+                "result"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/result/tree/6.4.2"
+            },
+            "time": "2026-10-27T23:29:50+00:00",
+            "published-time": "2026-10-28T15:57:48+00:00"
         },
         {
             "name": "php-standard-library/type",
@@ -1094,6 +1846,79 @@
             },
             "time": "2023-04-11T06:14:47+00:00",
             "published-time": "2023-04-11T06:15:22+00:00"
+        },
+        {
+            "name": "revolt/event-loop",
+            "version": "v1.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/revoltphp/event-loop.git",
+                "reference": "93999a4ffca70aaa3890c553001e9f8313a1895c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/revoltphp/event-loop/zipball/93999a4ffca70aaa3890c553001e9f8313a1895c",
+                "reference": "93999a4ffca70aaa3890c553001e9f8313a1895c",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.1"
+            },
+            "require-dev": {
+                "ext-json": "*",
+                "jetbrains/phpstorm-stubs": "^2019.3",
+                "phpunit/phpunit": "^9",
+                "psalm/phar": "6.20.*"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Revolt\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Aaron Piotrowski",
+                    "email": "aaron@trowski.com"
+                },
+                {
+                    "name": "Cees-Jan Kiewiet",
+                    "email": "ceesjank@gmail.com"
+                },
+                {
+                    "name": "Christian Lück",
+                    "email": "christian@clue.engineering"
+                },
+                {
+                    "name": "Niklas Keller",
+                    "email": "me@kelunik.com"
+                }
+            ],
+            "description": "Rock-solid event loop for concurrent PHP applications.",
+            "keywords": [
+                "async",
+                "asynchronous",
+                "concurrency",
+                "event",
+                "event-loop",
+                "non-blocking",
+                "scheduler"
+            ],
+            "support": {
+                "issues": "https://github.com/revoltphp/event-loop/issues",
+                "source": "https://github.com/revoltphp/event-loop/tree/v1.1.0"
+            },
+            "time": "2026-11-14T19:05:53+00:00",
+            "published-time": "2026-11-19T18:36:08+00:00"
         },
         {
             "name": "symfony/console",
@@ -1927,6 +2752,64 @@
             },
             "time": "2026-11-22T09:29:50+00:00",
             "published-time": "2026-11-22T09:32:00+00:00"
+        },
+        {
+            "name": "webware/webware-filewriter",
+            "version": "1.0.0-alpha.6",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/webinertia/webware-filewriter.git",
+                "reference": "67eafeb8416a2fa42edcabab424af387fdde54d6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/webinertia/webware-filewriter/zipball/67eafeb8416a2fa42edcabab424af387fdde54d6",
+                "reference": "67eafeb8416a2fa42edcabab424af387fdde54d6",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.1 || ~8.5.0 || ~8.6.0",
+                "php-standard-library/file": "^6.4.2",
+                "php-standard-library/filesystem": "^6.4.2"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35.0",
+                "phpbench/phpbench": "^1.7",
+                "phpunit/phpunit": "^13.4.4",
+                "roave/backward-compatibility-check": "^8.21.0",
+                "roave/security-advisories": "dev-master",
+                "webware/webware-tools": "^1.1.4"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Webware\\FileWriter\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Joey Smith",
+                    "email": "jsmith@webinertia.net",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Atomic file writer and directory-tree writer for the Webware ecosystem",
+            "keywords": [
+                "atomic",
+                "file",
+                "webware",
+                "writer"
+            ],
+            "support": {
+                "issues": "https://github.com/webinertia/webware-filewriter/issues",
+                "source": "https://github.com/webinertia/webware-filewriter/tree/1.0.0-alpha.6"
+            },
+            "time": "2026-11-22T09:29:54+00:00",
+            "published-time": "2026-11-22T09:32:03+00:00"
         }
     ],
     "packages-dev": [
@@ -4286,560 +5169,6 @@
             "published-time": "2026-10-28T15:57:53+00:00"
         },
         {
-            "name": "php-standard-library/async",
-            "version": "6.4.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-standard-library/async.git",
-                "reference": "f3640ac41bbaac82df85f70ad6ecfe3eb8afcc00"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-standard-library/async/zipball/f3640ac41bbaac82df85f70ad6ecfe3eb8afcc00",
-                "reference": "f3640ac41bbaac82df85f70ad6ecfe3eb8afcc00",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
-                "php-standard-library/date-time": "^6.4",
-                "php-standard-library/default": "^6.0",
-                "php-standard-library/foundation": "^6.0",
-                "php-standard-library/promise": "^6.0",
-                "revolt/event-loop": "^1.0.8"
-            },
-            "conflict": {
-                "azjezz/psl": "*"
-            },
-            "require-dev": {
-                "php-standard-library/dict": "^6.0",
-                "php-standard-library/result": "^6.0",
-                "php-standard-library/str": "^6.0",
-                "phpunit/phpunit": "^13.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-next": "6.4.x-dev"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "src/Psl/bootstrap.php"
-                ],
-                "psr-4": {
-                    "Psl\\Async\\": "src/Psl/Async/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Seifeddine Gmati",
-                    "email": "azjezz@carthage.software"
-                },
-                {
-                    "name": "Contributors",
-                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
-                }
-            ],
-            "description": "Fiber-based structured concurrency using cooperative multitasking",
-            "homepage": "https://php-standard-library.dev",
-            "keywords": [
-                "Fibers",
-                "async",
-                "concurrency",
-                "cooperative-multitasking"
-            ],
-            "support": {
-                "source": "https://github.com/php-standard-library/async/tree/6.4.2"
-            },
-            "time": "2026-10-27T23:29:50+00:00",
-            "published-time": "2026-10-28T15:57:51+00:00"
-        },
-        {
-            "name": "php-standard-library/channel",
-            "version": "6.4.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-standard-library/channel.git",
-                "reference": "22f75128a88356cacc837160b592495eeca50742"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-standard-library/channel/zipball/22f75128a88356cacc837160b592495eeca50742",
-                "reference": "22f75128a88356cacc837160b592495eeca50742",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
-                "php-standard-library/async": "^6.4",
-                "php-standard-library/foundation": "^6.0",
-                "revolt/event-loop": "^1.0.8"
-            },
-            "conflict": {
-                "azjezz/psl": "*"
-            },
-            "require-dev": {
-                "php-standard-library/date-time": "^6.0",
-                "php-standard-library/file": "^6.0",
-                "phpunit/phpunit": "^13.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-next": "6.4.x-dev"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "src/Psl/bootstrap.php"
-                ],
-                "psr-4": {
-                    "Psl\\Channel\\": "src/Psl/Channel/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Seifeddine Gmati",
-                    "email": "azjezz@carthage.software"
-                },
-                {
-                    "name": "Contributors",
-                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
-                }
-            ],
-            "description": "Message-passing channels for async communication, inspired by Go and Rust",
-            "homepage": "https://php-standard-library.dev",
-            "keywords": [
-                "async",
-                "channel",
-                "concurrency",
-                "message-passing"
-            ],
-            "support": {
-                "source": "https://github.com/php-standard-library/channel/tree/6.4.2"
-            },
-            "time": "2026-10-27T23:29:50+00:00",
-            "published-time": "2026-10-28T15:57:51+00:00"
-        },
-        {
-            "name": "php-standard-library/date-time",
-            "version": "6.4.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-standard-library/date-time.git",
-                "reference": "e40e6068ea13e8d3e1b92dc01d4e4a46ba4d3eef"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-standard-library/date-time/zipball/e40e6068ea13e8d3e1b92dc01d4e4a46ba4d3eef",
-                "reference": "e40e6068ea13e8d3e1b92dc01d4e4a46ba4d3eef",
-                "shasum": ""
-            },
-            "require": {
-                "ext-intl": "*",
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
-                "php-standard-library/comparison": "^6.0",
-                "php-standard-library/default": "^6.0",
-                "php-standard-library/foundation": "^6.0",
-                "php-standard-library/interoperability": "^6.0",
-                "php-standard-library/locale": "^6.0"
-            },
-            "conflict": {
-                "azjezz/psl": "*"
-            },
-            "require-dev": {
-                "php-standard-library/json": "^6.0",
-                "php-standard-library/math": "^6.0",
-                "phpunit/phpunit": "^13.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-next": "6.4.x-dev"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "src/Psl/bootstrap.php"
-                ],
-                "psr-4": {
-                    "Psl\\DateTime\\": "src/Psl/DateTime/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Seifeddine Gmati",
-                    "email": "azjezz@carthage.software"
-                },
-                {
-                    "name": "Contributors",
-                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
-                }
-            ],
-            "description": "Immutable, timezone-aware date and time types with Duration, Period, and Interval",
-            "homepage": "https://php-standard-library.dev",
-            "keywords": [
-                "datetime",
-                "duration",
-                "immutable",
-                "timezone"
-            ],
-            "support": {
-                "source": "https://github.com/php-standard-library/date-time/tree/6.4.2"
-            },
-            "time": "2026-10-28T01:24:56+00:00",
-            "published-time": "2026-10-28T15:57:52+00:00"
-        },
-        {
-            "name": "php-standard-library/file",
-            "version": "6.4.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-standard-library/file.git",
-                "reference": "a2f3b8030ccfb325b6fa5da3521034b7fca4a2c9"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-standard-library/file/zipball/a2f3b8030ccfb325b6fa5da3521034b7fca4a2c9",
-                "reference": "a2f3b8030ccfb325b6fa5da3521034b7fca4a2c9",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
-                "php-standard-library/async": "^6.4",
-                "php-standard-library/date-time": "^6.4",
-                "php-standard-library/foundation": "^6.0",
-                "php-standard-library/io": "^6.4"
-            },
-            "conflict": {
-                "azjezz/psl": "*"
-            },
-            "require-dev": {
-                "php-standard-library/env": "^6.0",
-                "php-standard-library/filesystem": "^6.0",
-                "php-standard-library/os": "^6.0",
-                "php-standard-library/str": "^6.0",
-                "phpunit/phpunit": "^13.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-next": "6.4.x-dev"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "src/Psl/bootstrap.php"
-                ],
-                "psr-4": {
-                    "Psl\\File\\": "src/Psl/File/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Seifeddine Gmati",
-                    "email": "azjezz@carthage.software"
-                },
-                {
-                    "name": "Contributors",
-                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
-                }
-            ],
-            "description": "Typed file handles for reading and writing with write modes and advisory locking",
-            "homepage": "https://php-standard-library.dev",
-            "keywords": [
-                "file",
-                "handle",
-                "io"
-            ],
-            "support": {
-                "source": "https://github.com/php-standard-library/file/tree/6.4.2"
-            },
-            "time": "2026-10-27T23:29:50+00:00",
-            "published-time": "2026-10-28T15:57:51+00:00"
-        },
-        {
-            "name": "php-standard-library/filesystem",
-            "version": "6.4.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-standard-library/filesystem.git",
-                "reference": "4194f7acb105cf1dd836458a7fa5a72f28fe0e15"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-standard-library/filesystem/zipball/4194f7acb105cf1dd836458a7fa5a72f28fe0e15",
-                "reference": "4194f7acb105cf1dd836458a7fa5a72f28fe0e15",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
-                "php-standard-library/foundation": "^6.0"
-            },
-            "conflict": {
-                "azjezz/psl": "*"
-            },
-            "require-dev": {
-                "php-standard-library/env": "^6.0",
-                "php-standard-library/file": "^6.0",
-                "php-standard-library/os": "^6.0",
-                "php-standard-library/str": "^6.0",
-                "php-standard-library/type": "^6.0",
-                "php-standard-library/vec": "^6.0",
-                "phpunit/phpunit": "^13.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-next": "6.4.x-dev"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "src/Psl/bootstrap.php"
-                ],
-                "psr-4": {
-                    "Psl\\Filesystem\\": "src/Psl/Filesystem/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Seifeddine Gmati",
-                    "email": "azjezz@carthage.software"
-                },
-                {
-                    "name": "Contributors",
-                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
-                }
-            ],
-            "description": "Type-safe functions for file system operations with proper exception handling",
-            "homepage": "https://php-standard-library.dev",
-            "keywords": [
-                "file-system",
-                "filesystem"
-            ],
-            "support": {
-                "source": "https://github.com/php-standard-library/filesystem/tree/6.4.2"
-            },
-            "time": "2026-10-27T23:29:50+00:00",
-            "published-time": "2026-10-28T15:57:50+00:00"
-        },
-        {
-            "name": "php-standard-library/interoperability",
-            "version": "6.4.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-standard-library/interoperability.git",
-                "reference": "01aade5ff983330b796759e99b056821bea6b1b5"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-standard-library/interoperability/zipball/01aade5ff983330b796759e99b056821bea6b1b5",
-                "reference": "01aade5ff983330b796759e99b056821bea6b1b5",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0"
-            },
-            "conflict": {
-                "azjezz/psl": "*"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^13.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-next": "6.4.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Psl\\Interoperability\\": "src/Psl/Interoperability/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Seifeddine Gmati",
-                    "email": "azjezz@carthage.software"
-                },
-                {
-                    "name": "Contributors",
-                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
-                }
-            ],
-            "description": "Interfaces for converting between PSL types and PHP stdlib/intl equivalents",
-            "homepage": "https://php-standard-library.dev",
-            "keywords": [
-                "conversion",
-                "interoperability"
-            ],
-            "support": {
-                "source": "https://github.com/php-standard-library/interoperability/tree/6.4.2"
-            },
-            "time": "2026-10-27T23:29:50+00:00",
-            "published-time": "2026-10-28T15:57:53+00:00"
-        },
-        {
-            "name": "php-standard-library/io",
-            "version": "6.4.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-standard-library/io.git",
-                "reference": "3ee67a62670763598e7ed830b3a1d842d9dafdc0"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-standard-library/io/zipball/3ee67a62670763598e7ed830b3a1d842d9dafdc0",
-                "reference": "3ee67a62670763598e7ed830b3a1d842d9dafdc0",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
-                "php-standard-library/async": "^6.4",
-                "php-standard-library/channel": "^6.4",
-                "php-standard-library/foundation": "^6.0",
-                "php-standard-library/result": "^6.0",
-                "revolt/event-loop": "^1.0.8"
-            },
-            "conflict": {
-                "azjezz/psl": "*"
-            },
-            "require-dev": {
-                "php-standard-library/date-time": "^6.0",
-                "php-standard-library/os": "^6.0",
-                "php-standard-library/str": "^6.0",
-                "phpunit/phpunit": "^13.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-next": "6.4.x-dev"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "src/Psl/bootstrap.php"
-                ],
-                "psr-4": {
-                    "Psl\\IO\\": "src/Psl/IO/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Seifeddine Gmati",
-                    "email": "azjezz@carthage.software"
-                },
-                {
-                    "name": "Contributors",
-                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
-                }
-            ],
-            "description": "Handle-based I/O abstractions - composable, testable, and async-ready",
-            "homepage": "https://php-standard-library.dev",
-            "keywords": [
-                "async",
-                "handle",
-                "io",
-                "stream"
-            ],
-            "support": {
-                "source": "https://github.com/php-standard-library/io/tree/6.4.2"
-            },
-            "time": "2026-10-28T01:24:56+00:00",
-            "published-time": "2026-10-28T15:57:49+00:00"
-        },
-        {
-            "name": "php-standard-library/locale",
-            "version": "6.4.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-standard-library/locale.git",
-                "reference": "6fb4a7c5a724254bbda6d91dd3e5c874a9f28f60"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-standard-library/locale/zipball/6fb4a7c5a724254bbda6d91dd3e5c874a9f28f60",
-                "reference": "6fb4a7c5a724254bbda6d91dd3e5c874a9f28f60",
-                "shasum": ""
-            },
-            "require": {
-                "ext-intl": "*",
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0"
-            },
-            "conflict": {
-                "azjezz/psl": "*"
-            },
-            "require-dev": {
-                "php-standard-library/str": "^6.0",
-                "phpunit/phpunit": "^13.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-next": "6.4.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Psl\\Locale\\": "src/Psl/Locale/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Seifeddine Gmati",
-                    "email": "azjezz@carthage.software"
-                },
-                {
-                    "name": "Contributors",
-                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
-                }
-            ],
-            "description": "Backed enum with 700+ locale identifiers for type-safe internationalization",
-            "homepage": "https://php-standard-library.dev",
-            "keywords": [
-                "i18n",
-                "internationalization",
-                "locale"
-            ],
-            "support": {
-                "source": "https://github.com/php-standard-library/locale/tree/6.4.2"
-            },
-            "time": "2026-10-27T23:29:50+00:00",
-            "published-time": "2026-10-28T15:57:49+00:00"
-        },
-        {
             "name": "php-standard-library/math",
             "version": "6.4.2",
             "source": {
@@ -5041,67 +5370,6 @@
             "published-time": "2026-10-28T15:57:48+00:00"
         },
         {
-            "name": "php-standard-library/promise",
-            "version": "6.4.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-standard-library/promise.git",
-                "reference": "2a4b15be89430761402f96199d13a8c389028d9c"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-standard-library/promise/zipball/2a4b15be89430761402f96199d13a8c389028d9c",
-                "reference": "2a4b15be89430761402f96199d13a8c389028d9c",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0"
-            },
-            "conflict": {
-                "azjezz/psl": "*"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^13.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-next": "6.4.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Psl\\Promise\\": "src/Psl/Promise/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Seifeddine Gmati",
-                    "email": "azjezz@carthage.software"
-                },
-                {
-                    "name": "Contributors",
-                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
-                }
-            ],
-            "description": "Promise interface for deferred computations - resolved or rejected",
-            "homepage": "https://php-standard-library.dev",
-            "keywords": [
-                "async",
-                "deferred",
-                "promise"
-            ],
-            "support": {
-                "source": "https://github.com/php-standard-library/promise/tree/6.4.2"
-            },
-            "time": "2026-10-27T23:29:50+00:00",
-            "published-time": "2026-10-28T15:57:51+00:00"
-        },
-        {
             "name": "php-standard-library/range",
             "version": "6.4.2",
             "source": {
@@ -5166,73 +5434,6 @@
             },
             "time": "2026-10-27T23:29:50+00:00",
             "published-time": "2026-10-28T15:57:52+00:00"
-        },
-        {
-            "name": "php-standard-library/result",
-            "version": "6.4.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-standard-library/result.git",
-                "reference": "74c84e7d64603265bcc66b8bf64ab82513eceb3d"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-standard-library/result/zipball/74c84e7d64603265bcc66b8bf64ab82513eceb3d",
-                "reference": "74c84e7d64603265bcc66b8bf64ab82513eceb3d",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
-                "php-standard-library/foundation": "^6.0",
-                "php-standard-library/promise": "^6.0"
-            },
-            "conflict": {
-                "azjezz/psl": "*"
-            },
-            "require-dev": {
-                "php-standard-library/fun": "^6.0",
-                "phpunit/phpunit": "^13.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-next": "6.4.x-dev"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "src/Psl/bootstrap.php"
-                ],
-                "psr-4": {
-                    "Psl\\Result\\": "src/Psl/Result/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Seifeddine Gmati",
-                    "email": "azjezz@carthage.software"
-                },
-                {
-                    "name": "Contributors",
-                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
-                }
-            ],
-            "description": "Result type capturing success or failure as a value for controlled error handling",
-            "homepage": "https://php-standard-library.dev",
-            "keywords": [
-                "error-handling",
-                "monad",
-                "result"
-            ],
-            "support": {
-                "source": "https://github.com/php-standard-library/result/tree/6.4.2"
-            },
-            "time": "2026-10-27T23:29:50+00:00",
-            "published-time": "2026-10-28T15:57:48+00:00"
         },
         {
             "name": "php-standard-library/str",
@@ -6155,79 +6356,6 @@
             },
             "time": "2024-09-11T13:17:53+00:00",
             "published-time": "2024-09-11T13:21:14+00:00"
-        },
-        {
-            "name": "revolt/event-loop",
-            "version": "v1.1.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/revoltphp/event-loop.git",
-                "reference": "93999a4ffca70aaa3890c553001e9f8313a1895c"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/revoltphp/event-loop/zipball/93999a4ffca70aaa3890c553001e9f8313a1895c",
-                "reference": "93999a4ffca70aaa3890c553001e9f8313a1895c",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.1"
-            },
-            "require-dev": {
-                "ext-json": "*",
-                "jetbrains/phpstorm-stubs": "^2019.3",
-                "phpunit/phpunit": "^9",
-                "psalm/phar": "6.20.*"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-main": "1.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Revolt\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Aaron Piotrowski",
-                    "email": "aaron@trowski.com"
-                },
-                {
-                    "name": "Cees-Jan Kiewiet",
-                    "email": "ceesjank@gmail.com"
-                },
-                {
-                    "name": "Christian Lück",
-                    "email": "christian@clue.engineering"
-                },
-                {
-                    "name": "Niklas Keller",
-                    "email": "me@kelunik.com"
-                }
-            ],
-            "description": "Rock-solid event loop for concurrent PHP applications.",
-            "keywords": [
-                "async",
-                "asynchronous",
-                "concurrency",
-                "event",
-                "event-loop",
-                "non-blocking",
-                "scheduler"
-            ],
-            "support": {
-                "issues": "https://github.com/revoltphp/event-loop/issues",
-                "source": "https://github.com/revoltphp/event-loop/tree/v1.1.0"
-            },
-            "time": "2026-11-14T19:05:53+00:00",
-            "published-time": "2026-11-19T18:36:08+00:00"
         },
         {
             "name": "roave/security-advisories",
@@ -9899,64 +10027,6 @@
             "published-time": "2026-11-22T09:31:51+00:00"
         },
         {
-            "name": "webware/webware-filewriter",
-            "version": "1.0.0-alpha.6",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/webinertia/webware-filewriter.git",
-                "reference": "67eafeb8416a2fa42edcabab424af387fdde54d6"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/webinertia/webware-filewriter/zipball/67eafeb8416a2fa42edcabab424af387fdde54d6",
-                "reference": "67eafeb8416a2fa42edcabab424af387fdde54d6",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~8.4.1 || ~8.5.0 || ~8.6.0",
-                "php-standard-library/file": "^6.4.2",
-                "php-standard-library/filesystem": "^6.4.2"
-            },
-            "require-dev": {
-                "infection/infection": "^0.35.0",
-                "phpbench/phpbench": "^1.7",
-                "phpunit/phpunit": "^13.4.4",
-                "roave/backward-compatibility-check": "^8.21.0",
-                "roave/security-advisories": "dev-master",
-                "webware/webware-tools": "^1.1.4"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Webware\\FileWriter\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "BSD-3-Clause"
-            ],
-            "authors": [
-                {
-                    "name": "Joey Smith",
-                    "email": "jsmith@webinertia.net",
-                    "role": "Developer"
-                }
-            ],
-            "description": "Atomic file writer and directory-tree writer for the Webware ecosystem",
-            "keywords": [
-                "atomic",
-                "file",
-                "webware",
-                "writer"
-            ],
-            "support": {
-                "issues": "https://github.com/webinertia/webware-filewriter/issues",
-                "source": "https://github.com/webinertia/webware-filewriter/tree/1.0.0-alpha.6"
-            },
-            "time": "2026-11-22T09:29:54+00:00",
-            "published-time": "2026-11-22T09:32:03+00:00"
-        },
-        {
             "name": "webware/webware-tools",
             "version": "2.1.1",
             "source": {
@@ -10007,7 +10077,8 @@
     "stability-flags": {
         "roave/security-advisories": 20,
         "webware/webware-console": 15,
-        "webware/webware-event": 15
+        "webware/webware-event": 15,
+        "webware/webware-filewriter": 15
     },
     "prefer-stable": true,
     "prefer-lowest": false,

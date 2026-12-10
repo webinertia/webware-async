@@ -25,6 +25,7 @@ use function sprintf;
  * @import-type Log from LogValidator
  * @type Compression = array{enabled: bool, level?: int, brotli?: int, zstd?: int, min_size?: int, mime_types?: list<string>}
  * @type HotReload = array{enabled: bool, paths: list<string>, extensions: list<string>, debounce_ms: int, max_hold_ms: int}
+ * @import-type StaticMount from StaticMountValidator
  * @type Tls = array{certificate: string, private_key: string}
  * @type ValidConfig = array{
  *     listeners: list<Listener>,
@@ -41,7 +42,7 @@ use function sprintf;
  *     compression: Compression,
  *     trusted_proxies: list<string>,
  *     tls: ?Tls,
- *     static: list<array<string, mixed>>,
+ *     static: list<StaticMount>,
  *     hot_reload: HotReload,
  *     stream_threshold: positive-int,
  *     bootstrap: array{autoload: ?string, container: ?string, pipeline: ?string, routes: ?string},
@@ -59,6 +60,7 @@ final readonly class ServerConfigValidator
     public function __construct(
         private ListenerValidator $listeners = new ListenerValidator(),
         private LogValidator $log = new LogValidator(),
+        private StaticMountValidator $mounts = new StaticMountValidator(),
     ) {}
 
     /**
@@ -70,7 +72,7 @@ final readonly class ServerConfigValidator
     public function validate(array $config): array
     {
         try {
-            /** @var array{listeners: list<RawListener>, tls: ?Tls, hot_reload: HotReload, log: Log} $valid */
+            /** @var array{listeners: list<RawListener>, tls: ?Tls, hot_reload: HotReload, log: Log, static: list<StaticMount>} $valid */
             $valid = ServerConfigSchema::create()->assert($config);
         } catch (TypeException $exception) {
             throw new ConfigurationException(
@@ -81,6 +83,7 @@ final readonly class ServerConfigValidator
 
         $this->hotReload($valid['hot_reload']);
         $this->log->validate($valid['log']);
+        $this->mounts->validate($valid['static']);
 
         $listeners = $this->listeners->validate($valid['listeners']);
         foreach ($listeners as $index => $listener) {

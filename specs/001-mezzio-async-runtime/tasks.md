@@ -59,15 +59,15 @@ description: "Task list for the Mezzio async runtime"
 
 ## Phase 5: US4 Console (P2)
 
-- [ ] T024 [P] [US4] `Process\PidFile` and `Process\Signaller`
-- [ ] T025 [US4] `AsyncStartCommand`, `AsyncStopCommand`, `AsyncReloadCommand`, `AsyncStatusCommand` and factories, exit codes per contracts/console.md, including the single-worker refusal for reload (exit 4) and a pid file written as JSON
+- [X] T024 [P] [US4] `Process\PidFile`, `Process\PidRecord`, `Process\RunState` and `Process\SignallerInterface` with `PosixSignaller`. The launcher claims the pid file before starting and releases it after, and refuses to start when a live server is recorded. A stale record is replaced
+- [X] T025 [US4] `AsyncStartCommand`, `AsyncStopCommand`, `AsyncReloadCommand`, `AsyncStatusCommand` and factories, exit codes per contracts/console.md, including the single-worker refusal for reload (exit 4) and a pid file written as JSON. `async:start` exits 1 when another server is already running
 - [ ] T026 [US4] Integration test with `webware-console` installed: commands listed with no extra registration
 
 ## Phase 6: US5 Static and US6 Hot reload (P2)
 
-- [ ] T027 [P] [US5] Static mount entries to `StaticHandler` mapping, all policies, unit tested with a fake handler
+- [X] T027 [P] [US5] Static mount entries to `StaticHandler` mapping, all policies (`StaticMountValidator`, `StaticMountConfigurator`, `StaticHandlerOptions`). Validation is unit tested. The mapping needs the extension, so it is covered by the integration suite
 - [ ] T028 [P] [US6] Hot reload settings mapping and the `workers = 1` notice
-- [ ] T029 [US5] Integration test: asset served without invoking the pipeline, dotfile refused, missing file falls through
+- [X] T029 [US5] Integration test: asset served with its content type, dotfile refused, missing file falls through to the pipeline 404, at one worker and at a pool of two
 - [ ] T030 [US6] Integration test: change a watched file, next request serves new code
 
 ## Phase 7: US7 Isolation and events (P3), US8 Access log (P3)

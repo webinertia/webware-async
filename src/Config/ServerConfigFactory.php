@@ -8,6 +8,8 @@ use Psl\Exception\InvariantViolationException;
 use Psl\Type\Exception\Exception as TypeException;
 use TrueAsync\HttpServerConfig;
 use TrueAsync\HttpServerException;
+use TrueAsync\StaticHandler;
+use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\ConfigProvider;
 use Webware\Async\Exception\ConfigurationException;
 use Webware\Async\Exception\ExtensionNotLoadedException;
@@ -25,16 +27,28 @@ use function min;
  * (see ServerConfigValidator), and this class is covered by the integration suite.
  *
  * @import-type ValidConfig from ServerConfigValidator
+ * @type Paths = array{autoload: string, container: string, pipeline: string, routes: ?string}
  */
 final readonly class ServerConfigFactory
 {
     public function __construct(
+        private PathResolver $paths,
         private ServerConfigValidator $validator = new ServerConfigValidator(),
         private ListenerConfigurator $listeners = new ListenerConfigurator(),
         private CompressionConfigurator $compression = new CompressionConfigurator(),
         private LogConfigurator $log = new LogConfigurator(),
-        private ExtensionGuard $guard = new ExtensionGuard(),
     ) {}
+
+    /**
+     * The bootstrap files, as absolute paths.
+     *
+     * @param array{autoload?: ?string, container?: ?string, pipeline?: ?string, routes?: ?string} $bootstrap
+     * @return Paths
+     */
+    public function bootstrapPaths(array $bootstrap): array
+    {
+        return WorkerBootstrap::paths($bootstrap, $this->paths);
+    }
 
     /**
      * @param array<string, mixed> $settings
@@ -44,9 +58,9 @@ final readonly class ServerConfigFactory
      * @throws InvariantViolationException
      * @throws TypeException
      */
-    public function create(array $settings, PathResolver $paths): HttpServerConfig
+    public function create(array $settings): HttpServerConfig
     {
-        $this->guard->assertLoaded();
+        new ExtensionGuard()->assertLoaded();
 
         $valid  = $this->validator->validate($settings);
         $config = new HttpServerConfig();
@@ -65,9 +79,23 @@ final readonly class ServerConfigFactory
 
         $this->optionalLimits($config, $valid);
         $this->tls($config, $valid['tls']);
-        $this->hotReload($config, $valid['hot_reload'], $workers, $paths);
+        $this->hotReload($config, $valid['hot_reload'], $workers);
 
         return $config;
+    }
+
+    /**
+     * The extension serves these itself, so they are added to the server and not to the config.
+     *
+     * @param array<string, mixed> $settings
+     * @return list<StaticHandler>
+     * @throws ConfigurationException
+     * @throws HttpServerException
+     * @throws InvariantViolationException
+     */
+    public function staticHandlers(array $settings): array
+    {
+        return new StaticMountConfigurator()->handlers($this->validator->validate($settings)['static'], $this->paths);
     }
 
     /**
@@ -89,14 +117,14 @@ final readonly class ServerConfigFactory
      * @param array{enabled: bool, paths: list<string>, extensions: list<string>, debounce_ms: int, max_hold_ms: int} $reload
      * @throws HttpServerException
      */
-    private function hotReload(HttpServerConfig $config, array $reload, int $workers, PathResolver $paths): void
+    private function hotReload(HttpServerConfig $config, array $reload, int $workers): void
     {
         if (! $reload['enabled'] || $workers < 2) {
             return;
         }
 
         $config->enableHotReload(
-            watchPaths: array_map($paths->absolute(...), $reload['paths']),
+            watchPaths: array_map($this->paths->absolute(...), $reload['paths']),
             extensions: $reload['extensions'],
             debounceMs: $reload['debounce_ms'],
             maxHoldMs : $reload['max_hold_ms'],

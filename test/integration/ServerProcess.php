@@ -6,21 +6,19 @@ namespace WebwareTestIntegration\Async;
 
 use RuntimeException;
 
+use function clearstatcache;
 use function fclose;
-use function file_get_contents;
-use function fsockopen;
+use function getenv;
+use function is_file;
 use function is_resource;
-use function json_decode;
-use function preg_match;
 use function proc_close;
 use function proc_get_status;
 use function proc_open;
 use function proc_terminate;
 use function random_int;
-use function restore_error_handler;
-use function set_error_handler;
-use function sprintf;
-use function stream_context_create;
+use function stream_get_contents;
+use function sys_get_temp_dir;
+use function unlink;
 use function usleep;
 
 /**
@@ -32,6 +30,8 @@ final class ServerProcess
 
     public readonly int $port;
 
+    public readonly string $pidFile;
+
     /** @var resource|null */
     private mixed $process = null;
 
@@ -41,6 +41,7 @@ final class ServerProcess
             min: 20_000,
             max: 40_000,
         );
+        $this->pidFile = sys_get_temp_dir() . "/webware-async-it-{$this->port}.pid";
     }
 
     public function kill(): void
@@ -50,6 +51,11 @@ final class ServerProcess
             proc_close($this->process);
             $this->process = null;
         }
+
+        clearstatcache();
+        if (is_file($this->pidFile)) {
+            unlink($this->pidFile);
+        }
     }
 
     /**
@@ -58,33 +64,28 @@ final class ServerProcess
      */
     public function request(string $path, string $method = 'GET', ?string $content = null, string $headers = ''): array
     {
-        if ('POST' === $method) {
-            $headers .= "Content-Type: application/x-www-form-urlencoded\r\n";
+        return new HttpProbe($this->port)->request($path, $method, $content, $headers);
+    }
+
+    /**
+     * Runs a command to completion with the same environment as the server, and returns its exit code and output.
+     *
+     * @param list<string> $command
+     * @return array{exit: int, output: string}
+     * @throws RuntimeException
+     */
+    public function run(array $command, ?string $cwd = null): array
+    {
+        $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $cwd, $this->environment());
+        if (! is_resource($process)) {
+            throw new RuntimeException('The command could not be started.');
         }
 
-        $context = stream_context_create(['http' => [
-            'method'          => $method,
-            'header'          => $headers,
-            'content'         => $content ?? '',
-            'ignore_errors'   => true,
-            'follow_location' => 0,
-            'timeout'         => 10,
-        ]]);
+        $output = (string) stream_get_contents($pipes[1]) . (string) stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
 
-        $body = (string) file_get_contents(sprintf('http://127.0.0.1:%d%s', $this->port, $path), context: $context);
-
-        /** @var list<string> $responseHeaders */
-        $responseHeaders = $http_response_header ?? [];
-        if ([] === $responseHeaders) {
-            throw new RuntimeException('The server did not answer.');
-        }
-
-        preg_match('#HTTP/\S+ (\d+)#', $responseHeaders[0], $matches);
-
-        /** @var array<string, mixed> $json */
-        $json = json_decode($body, associative: true) ?? [];
-
-        return ['status' => (int) $matches[1], 'body' => $body, 'headers' => $responseHeaders, 'json' => $json];
+        return ['exit' => proc_close($process), 'output' => $output];
     }
 
     /**
@@ -98,6 +99,7 @@ final class ServerProcess
             [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
             $pipes,
             $cwd,
+            $this->environment(),
         );
 
         if (! is_resource($process)) {
@@ -154,23 +156,17 @@ final class ServerProcess
      */
     public function waitUntilListening(): void
     {
-        set_error_handler(static fn(): bool => true);
+        new HttpProbe($this->port)->waitUntilListening();
+    }
 
-        try {
-            for ($attempt = 0; $attempt < 100; ++$attempt) {
-                $socket = fsockopen('127.0.0.1', $this->port);
-                if (false !== $socket) {
-                    fclose($socket);
+    /**
+     * @return array<string, string>
+     */
+    private function environment(): array
+    {
+        /** @var array<string, string> $environment */
+        $environment = getenv();
 
-                    return;
-                }
-
-                usleep(100_000);
-            }
-        } finally {
-            restore_error_handler();
-        }
-
-        throw new RuntimeException('The server did not start listening.');
+        return ['ASYNC_PID_FILE' => $this->pidFile] + $environment;
     }
 }

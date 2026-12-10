@@ -22,7 +22,7 @@ final class ServerConfigFactoryTest extends TestCase
     #[Test]
     public function appliesExplicitSettings(): void
     {
-        $config = new ServerConfigFactory()->create(
+        $config = new ServerConfigFactory(new PathResolver('/app'))->create(
             array_replace_recursive(ConfigProvider::defaults(), [
                 ConfigProvider::WORKERS         => 8,
                 ConfigProvider::MAX_WORKERS     => 3,
@@ -33,7 +33,6 @@ final class ServerConfigFactoryTest extends TestCase
                 ConfigProvider::COMPRESSION     => ['enabled' => false],
                 ConfigProvider::LOG             => ['severity' => 'error'],
             ]),
-            new PathResolver('/app'),
         );
 
         static::assertSame(3, $config->getWorkers());
@@ -48,7 +47,7 @@ final class ServerConfigFactoryTest extends TestCase
     #[Test]
     public function appliesTheDefaults(): void
     {
-        $config = new ServerConfigFactory()->create(ConfigProvider::defaults(), new PathResolver('/app'));
+        $config = new ServerConfigFactory(new PathResolver('/app'))->create(ConfigProvider::defaults());
 
         static::assertInstanceOf(HttpServerConfig::class, $config);
         static::assertSame(30, $config->getKeepAliveTimeout());

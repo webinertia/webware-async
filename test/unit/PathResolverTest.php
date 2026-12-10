@@ -22,6 +22,7 @@ final class PathResolverTest extends TestCase
         yield 'relative' => ['config/container.php', '/srv/app/config/container.php'];
         yield 'unix absolute' => ['/etc/app.php', '/etc/app.php'];
         yield 'windows absolute' => ['C:\\app\\a.php', 'C:\\app\\a.php'];
+        yield 'a drive letter that is not at the start is relative' => ['a/C:/b', '/srv/app/a/C:/b'];
         yield 'windows forward slash' => ['D:/app/a.php', 'D:/app/a.php'];
     }
 
