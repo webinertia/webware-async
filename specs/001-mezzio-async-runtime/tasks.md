@@ -52,16 +52,16 @@ description: "Task list for the Mezzio async runtime"
 - [X] T021 [US2] `Http\RequestDispatcher` with no `try` of its own: it must not catch `HttpException` or `AsyncCancellation` and must not write a response for a failure (FR-007). It is free of class declarations (FR-022)
 - [X] T021a [US2] Integration test: a handler that throws, and one that hits a fatal error, each get a 500 from the extension and the next request is answered (SC-004)
 - [ ] T022 [US2] Contract tests for scenarios 1 to 6 of US2 through interface fakes
-- [ ] T023 [US2] Update README: remove the stale "REMOTE_ADDR not available" and scheme limitations; document that forwarded headers are the application's concern
+- [X] T023 [US2] Update README: remove the stale "REMOTE_ADDR not available" and scheme limitations; document that forwarded headers are the application's concern
 - [ ] T023a [US2] `Http\ResponseEmitter` must not catch `HttpException` or `AsyncCancellation`; add a test proving cancellation propagates
-- [ ] T023b [US2] Emit with `abort()` when a streamed body fails mid-write; test both buffered and streamed modes. Pick one body mode per response, because mixing them throws
-- [ ] T023c [US2] Implement the `ErrorHandler` delegator (FR-021, clarified option B) and prove it with the real `ErrorHandler` service and a client abort: the listener count seen by an application listener for a 499 disconnect is zero, an ordinary exception is still reported, and the response behaviour is unchanged. If `ErrorHandler` cannot be wrapped without changing the application's listeners, record that and document a filter instead
+- [X] T023b [US2] Emit with `abort()` when a streamed body fails mid-write; test both buffered and streamed modes. Pick one body mode per response, because mixing them throws. Covered by `Process\ResponseEmitterTest`, which reads the raw response: the first chunk arrives, the response is not terminated, and the worker keeps serving. The same test covers 204 and 304 carrying no body
+- [X] T023c [US2] Implement the `ErrorHandler` delegator (FR-021, clarified option B) and prove it with the real `ErrorHandler` service and a client abort: the listener count seen by an application listener for a 499 disconnect is zero, an ordinary exception is still reported, and the response behaviour is unchanged. If `ErrorHandler` cannot be wrapped without changing the application's listeners, record that and document a filter instead. Done as a service replacement, per owner direction: Stratigility's `ErrorHandler` is `@final` and a delegator would hand an application's own delegator a service it cannot attach to. `ClientDisconnectErrorHandler` builds the handler Mezzio builds, forwards `attachListener()`, answers the 499 itself and reports every other throwable. Two integration tests prove both directions, and the README documents the replaced service
 
 ## Phase 5: US4 Console (P2)
 
 - [X] T024 [P] [US4] `Process\PidFile`, `Process\PidRecord`, `Process\RunState` and `Process\SignallerInterface` with `PosixSignaller`. The launcher claims the pid file before starting and releases it after, and refuses to start when a live server is recorded. A stale record is replaced
 - [X] T025 [US4] `AsyncStartCommand`, `AsyncStopCommand`, `AsyncReloadCommand`, `AsyncStatusCommand` and factories, exit codes per contracts/console.md, including the single-worker refusal for reload (exit 4) and a pid file written as JSON. `async:start` exits 1 when another server is already running
-- [ ] T026 [US4] Integration test with `webware-console` installed: commands listed with no extra registration
+- [X] T026 [US4] Integration test with `webware-console` installed: commands listed with no extra registration. Covered by `test/unit/Console/CommandLoaderTest.php`, which builds the console `CommandLoaderFactory` from the package config alone: all four names are listed, and a collision with `laminas-cli` is reported
 
 ## Phase 6: US5 Static and US6 Hot reload (P2)
 
@@ -80,8 +80,8 @@ description: "Task list for the Mezzio async runtime"
 
 ## Phase 8: Polish
 
-- [ ] T036 Docs in `docs/v1/`, published with commondoc like the rest of Webware's documentation (read how a sibling such as `message-bus` lays out its docs and what commondoc expects before writing): intro, how it works, command line, considerations, static resources, hot reload, events, containers, migration from the exploratory API
-- [ ] T037 Parity table from research.md section 5 into the docs
+- [X] T036 Docs in `docs/v1/`, published with commondoc like the rest of Webware's documentation (read how a sibling such as `message-bus` lays out its docs and what commondoc expects before writing): intro, how it works, command line, considerations, static resources, hot reload, events, containers, migration from the exploratory API. Written as `README.md` plus one page per topic, with the README of the package linking to it
+- [X] T037 Parity table from research.md section 5 into the docs
 - [ ] T038 `benchmarks/` script, a `benchmarks/README.md` fixing the scenario, hardware and container limits first, then the SC-003 measurement
 - [ ] T039 Migrate `mezzio-bleeding-edge` to the new package: delete `AsyncApplicationBootstrap` and the binding (proof of SC-001). Separate PR in that repo
 - [ ] T040 Run Mago format, lint, analyze, guard and Infection. Fix findings in source with no baseline additions
@@ -92,7 +92,7 @@ description: "Task list for the Mezzio async runtime"
 - [X] T042 [US9] Build the base-image additions (Composer, git, unzip, Mago) on the TrueAsync image and run `php -m`. Done in the `webware-tools` 2.1.0 work (PR #106): built under `wslc`, extensions intact. The Docker-host and CI half is covered by T046 and T047
 - [ ] T043 [US9] `Dockerfile` copied from the `webware-tools` 2.1.0 preset artifact, unmodified except for the two build argument defaults: `BASE_IMAGE=trueasync/php-true-async:1.1.0-php8.6` and `REQUIRED_EXTENSIONS="intl pcntl zip true_async true_async_server"`. Add `docker/php-dev.ini`. No pcov: the base ships Xdebug, so coverage uses `XDEBUG_MODE=coverage`. Diff the file against the preset artifact and require an empty diff apart from those two lines (this is how the hardened style is kept)
 - [ ] T044 [US9] `compose.yml` with `tooling`, `server`, `integration` profiles, explicit `stop_signal: SIGTERM`, only subset features. Verify `docker compose config` and a desktop-app import
-- [ ] T045 [US9] `docs/v1/containers.md`: per-service `docker run` and `wslc run` equivalents, BYO-image requirements, minimal adopter Dockerfile and compose service, root-user and bind-mount notes, hot-reload mount warning (FR-018, FR-020)
+- [X] T045 [US9] `docs/v1/containers.md`: per-service `docker run` and `wslc run` equivalents, BYO-image requirements, minimal adopter Dockerfile and compose service, root-user and bind-mount notes, hot-reload mount warning (FR-018, FR-020)
 - [ ] T046 [US9] CI: build the image and run the integration profile on every pull request (SC-007). Values go in `webware-ci.json` only by a recorded spec decision
 - [ ] T047 [US9] Cold-read test: someone with only Docker Compose follows `docs/v1/containers.md` and reaches a served request, then the same with only `wslc`
 

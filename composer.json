@@ -33,6 +33,7 @@
         "psr/container": "^2.0",
         "psr/http-message": "^1.1 || ^2.0",
         "psr/http-server-handler": "^1.0",
+        "psr/http-server-middleware": "^1.0",
         "symfony/console": "^7.4 || ^8.0",
         "webware/webware-event": "^1.0@alpha",
         "webware/webware-filewriter": "^1.0@alpha"

@@ -69,7 +69,7 @@ final class StaticFilesTest extends TestCase
     protected function setUp(): void
     {
         if (! extension_loaded('true_async_server')) {
-            static::fail('The true_async_server extension is required for the integration suite.');
+            static::markTestSkipped('The true_async_server extension is required for the integration suite.');
         }
 
         $this->server = new ServerProcess();

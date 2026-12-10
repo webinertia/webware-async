@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WebwareTest\Async;
 
 use App\ConfigProvider as AppConfigProvider;
+use Laminas\Stratigility\Middleware\ErrorHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -20,6 +21,7 @@ use Webware\Async\Console\Container\AsyncReloadCommandFactory;
 use Webware\Async\Console\Container\AsyncStartCommandFactory;
 use Webware\Async\Console\Container\AsyncStatusCommandFactory;
 use Webware\Async\Console\Container\AsyncStopCommandFactory;
+use Webware\Async\Http\Container\ClientDisconnectErrorHandlerFactory;
 use Webware\Async\Launcher\Container\ServerLauncherFactory;
 use Webware\Async\Launcher\ServerLauncher;
 use Webware\Async\Process\Container\PidFileFactory;
@@ -110,6 +112,7 @@ final class ConfigProviderTest extends TestCase
         );
         static::assertSame(
             [
+                ErrorHandler::class           => ClientDisconnectErrorHandlerFactory::class,
                 ServerAdapterInterface::class => ServerAdapterFactory::class,
                 ServerLauncher::class         => ServerLauncherFactory::class,
                 WorkerBootstrap::class        => WorkerBootstrapFactory::class,

@@ -17,6 +17,8 @@ final readonly class Routes
         $app->get('/slow', SlowHandler::class, 'slow');
         $app->get('/throws', ThrowingHandler::class, 'throws');
         $app->get('/fatal', FatalHandler::class, 'fatal');
+        $app->get('/status', StatusHandler::class, 'status');
+        $app->get('/broken-stream', BrokenStreamHandler::class, 'broken-stream');
         $app->post('/form', FormHandler::class, 'form');
         $app->get('/redirect', RedirectHandler::class, 'redirect');
     }
