@@ -26,7 +26,11 @@ use function usleep;
  */
 final class ServerProcess
 {
-    private const int SIGTERM = 15;
+    public const int SIGINT = 2;
+
+    public const int SIGQUIT = 3;
+
+    public const int SIGTERM = 15;
 
     public readonly int $port;
 
@@ -93,6 +97,18 @@ final class ServerProcess
         fclose($pipes[2]);
 
         return ['exit' => proc_close($process), 'output' => $output];
+    }
+
+    /**
+     * @throws RuntimeException
+     */
+    public function signal(int $signal): void
+    {
+        if (! is_resource($this->process)) {
+            throw new RuntimeException('The server process is not running.');
+        }
+
+        proc_terminate($this->process, $signal);
     }
 
     /**

@@ -14,6 +14,9 @@ final readonly class Routes
     public static function register(Application $app): void
     {
         $app->get('/ping', PingHandler::class, 'ping');
+        $app->get('/slow', SlowHandler::class, 'slow');
+        $app->get('/throws', ThrowingHandler::class, 'throws');
+        $app->get('/fatal', FatalHandler::class, 'fatal');
         $app->post('/form', FormHandler::class, 'form');
         $app->get('/redirect', RedirectHandler::class, 'redirect');
     }
