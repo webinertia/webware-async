@@ -85,7 +85,7 @@ more than one worker answering with a fully booted container each.
 
 1. **Given** `workers = 1`, **When** the server starts, **Then** it builds the application in the calling process through the same bootstrap definition as a worker would use (the extension runs no bootloader in this mode).
 2. **Given** `workers > 1`, **When** a worker thread starts, **Then** the bootloader loads the autoloader, builds the container, builds the application and pipeline, and stores the handler for that worker only. Routes registered through route providers are applied by the container itself, and a `config/routes.php` is loaded only if the application has one.
-3. **Given** `workers = auto`, **When** the server starts, **Then** the count resolves from available parallelism, and is reported at startup.
+3. **Given** `workers = auto` (the default is 1, so a pool is opt-in), **When** the server starts, **Then** the count resolves from available parallelism, and is reported at startup.
 4. **Given** bootstrap fails in a worker, **When** the server starts, **Then** the extension logs `worker did not start: <exception>` and `start()` returns `false`; the launcher MUST translate that into a non-zero exit code.
 
 ---
@@ -238,7 +238,7 @@ who builds an image from the written requirements alone gets a server that passe
 
 - **SC-001**: Starting from an unmodified Mezzio skeleton, adoption needs 0 application file edits and at most 1 composer command.
 - **SC-002**: A functional smoke suite shipped with the fixture apps (a routed page, a 404, a redirect, a POST with a form body, a file upload, a cookie round trip) produces the same status, headers that matter and body under the PHP built-in server and under the async server.
-- **SC-003**: Throughput under `workers = auto` is measured against the same application under one php-fpm worker. The scenario, hardware and container limits are fixed in `benchmarks/README.md` by T038 before any number is claimed, and the script ships in `benchmarks/`.
+- **SC-003**: Throughput under a pool (`workers = auto`) is measured against the same application under one php-fpm worker. The scenario, hardware and container limits are fixed in `benchmarks/README.md` by T038 before any number is claimed, and the script ships in `benchmarks/`.
 - **SC-004**: A handler that throws or hits a fatal error does not stop the server: the next request is answered (the extension's bailout firewall, shown in its own pool tests), checked by an integration test in this package.
 - **SC-005**: The unit suite runs on a host without the extension, and Infection reports an MSI at or above 95.
 - **SC-006**: Every mezzio-swoole feature has a recorded disposition (supported, replaced by a TrueAsync equivalent, or out of scope) in the parity table.

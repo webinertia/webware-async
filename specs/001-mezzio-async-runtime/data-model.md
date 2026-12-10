@@ -18,7 +18,7 @@ when configuring the server. Whether they later move under their own interfaces 
 | Key | Type | Default | Validation |
 |---|---|---|---|
 | `listeners` | `non-empty-list<array>` | one HTTP/1 listener on `0.0.0.0:8080` | at least one |
-| `workers` | `positive-int` | resolved from `auto` | `auto` or integer >= 1, capped by `maxWorkers` |
+| `workers` | `positive-int` | 1 (no pool, a pool is opt-in) | `auto` or integer >= 1, capped by `maxWorkers` |
 | `maxWorkers` | `?positive-int` | `null` | optional cap |
 | `keepAliveTimeout` | `non-negative-int` | 30 | seconds |
 | `readTimeout`, `writeTimeout` | `non-negative-int` | extension default | seconds |

@@ -99,7 +99,7 @@ final class ServerConfigValidatorTest extends TestCase
     {
         $valid = $this->validator->validate([]);
 
-        static::assertSame(ConfigProvider::WORKERS_AUTO, $valid[ConfigProvider::WORKERS]);
+        static::assertSame(1, $valid[ConfigProvider::WORKERS]);
         static::assertSame(
             [['host' => '0.0.0.0', 'port' => 8080, 'path' => null, 'protocol' => 'http1', 'tls' => false]],
             $valid[ConfigProvider::LISTENERS],

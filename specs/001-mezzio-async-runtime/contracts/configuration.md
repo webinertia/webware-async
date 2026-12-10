@@ -39,7 +39,7 @@ no config object of its own.
 ```php
 \Webware\Async\ConfigProvider::HTTP_SERVER => [
     'listeners'              => [],       // empty means one HTTP/1 listener on 0.0.0.0:8080
-    'workers'                => 'auto',   // 'auto' or int >= 1
+    'workers'                => 1,        // 1 runs coroutines in one process (no pool). An int > 1 or 'auto' (the CPU count) opts into a worker pool
     'max_workers'            => null,
     'keep_alive_timeout'     => 30,
     'read_timeout'           => null,
