@@ -29,17 +29,17 @@ description: "Task list for the Mezzio async runtime"
 
 - [X] T007 Config shape per data-model.md under the `ConfigProvider::HTTP_SERVER` constant, plus constants for the package-only keys. No package-side config classes
 - [X] T008 `Config\ServerConfigValidator` (pure `Psl\Type` validation, with `ServerConfigSchema`, `ListenerValidator`, `LogValidator`) and `Config\ServerConfigFactory`, which applies the result to a `TrueAsync\HttpServerConfig` through `ListenerConfigurator`, `CompressionConfigurator` and `LogConfigurator`. Validation is unit tested for every invalid value without the extension. Applying it is covered by the integration suite. Filesystem checks (readable certificate, existing watch paths, writable pid directory) are not in the validator: they need the application root and belong to the launcher (T012)
-- [ ] T009 [P] `Server\ServerAdapterInterface` and `Server\TrueAsyncServerAdapter` (the only `new HttpServer`)
+- [X] T009 [P] `Server\ServerAdapterInterface` and `Server\TrueAsyncServerAdapter` (the only `new HttpServer`). The adapter also owns the SIGTERM, SIGINT and SIGQUIT watchers
 - [X] T010 Removed: `ServerConfigFactory` (T008) returns the `HttpServerConfig` directly, so no builder is needed
-- [ ] T011 `ConfigProvider` with defaults, CLI-only dependencies, and the `ConsoleInterface::class` commands map
+- [X] T011 `ConfigProvider` with defaults, CLI-only dependencies, and the `ConsoleInterface::class` commands map. Only `async:start` is registered so far
 
 ## Phase 3: US1 Zero-change adoption (P1) and US3 Multi-worker boot (P1)
 
-- [ ] T012 [US1] `Launcher\ServerLauncher` and its factory, single-worker path
-- [ ] T013 [US3] `Bootstrap\WorkerBootstrapInterface`, `SkeletonWorkerBootstrap` (container, application, pipeline, then `routes.php` only if it exists), `WorkerState`; closure built without captured objects. This one definition is used by the launcher at `workers = 1` and by every worker at `workers > 1` (FR-003, FR-004)
-- [ ] T014 [US3] Launcher pool path: bootloader wiring, `workers = auto`, `enableReloadOnSignal()`, bootstrap failure exits non-zero (`start()` returned `false`)
-- [ ] T014a [US3] Launcher signal handling for `SIGTERM`, `SIGINT` and `SIGQUIT` through `HttpServer::stop()` (FR-013), with an integration test per signal: idle stop exits 0, an in-flight request finishes, and `SIGQUIT` is handled even though the image default is unhandled by the extension
-- [ ] T015 [US1] Extension check producing `ExtensionNotLoadedException` with an actionable message
+- [X] T012 [US1] `Launcher\ServerLauncher` and its factory, single-worker path
+- [X] T013 [US3] `Bootstrap\WorkerBootstrapInterface`, `SkeletonWorkerBootstrap` (container, application, pipeline, then `routes.php` only if it exists), `WorkerState`; closure built without captured objects. The pool bootloader always uses the skeleton bootstrap, and the interface is used for the single-worker path. Same definition for the launcher at `workers = 1` and for every worker at `workers > 1` (FR-003, FR-004)
+- [X] T014 [US3] Launcher pool path: bootloader wiring, `workers = auto`, `enableReloadOnSignal()`, bootstrap failure exits non-zero (`start()` returned `false`). Verified with a real two-worker server
+- [ ] T014a [US3] Launcher signal handling for `SIGTERM`, `SIGINT` and `SIGQUIT` through `HttpServer::stop()` (FR-013). Implemented in the adapter, and SIGTERM idle stop exiting 0 is tested at one and two workers. Still to test: SIGINT, SIGQUIT, and an in-flight request finishing
+- [X] T015 [US1] Extension check producing `ExtensionNotLoadedException` with an actionable message (`Server\ExtensionGuard`, run by `ServerConfigFactory::create`)
 - [ ] T017 [US1] Integration test against two fixtures: a classic Mezzio skeleton with `config/routes.php`, and a route-provider app with no routes file (the Webware shape). Run `php vendor/bin/webware async:start`, assert a routed response from each (SC-001)
 - [ ] T017a [US1] Functional smoke suite shipped with the fixtures (routed page, 404, redirect, POST form body, file upload, cookie round trip) run under the PHP built-in server and under the async server, asserting equal results (SC-002)
 - [ ] T018 [US3] Integration test: `workers = 2` answers from more than one worker, each with a booted container
@@ -47,9 +47,9 @@ description: "Task list for the Mezzio async runtime"
 
 ## Phase 4: US2 PSR-7 fidelity (P1)
 
-- [ ] T019 [P] [US2] `Http\RequestFactory` using `getRemoteAddress`, `getRemotePort`, `isSecure`, `getCookies`, header values as single entries (the server combines duplicates), no forwarded-header handling
-- [ ] T020 [P] [US2] `Http\ResponseEmitter`: repeated headers, reason phrase, HEAD, 204, 304, chunked body
-- [ ] T021 [US2] `Http\RequestDispatcher` with no `try` of its own: it must not catch `HttpException` or `AsyncCancellation` and must not write a response for a failure (FR-007). It is free of class declarations (FR-022)
+- [X] T019 [P] [US2] `Http\RequestFactory` using `getRemoteAddress`, `getRemotePort`, `isSecure`, `getCookies`, header values as single entries (the server combines duplicates), no forwarded-header handling
+- [X] T020 [P] [US2] `Http\ResponseEmitter`: repeated headers, reason phrase, HEAD, 204, 304, buffered below the stream threshold and chunked above it. Tested through a real server for HEAD, redirect and a streamed body. 204 and 304 and the mid-stream abort are not yet tested
+- [X] T021 [US2] `Http\RequestDispatcher` with no `try` of its own: it must not catch `HttpException` or `AsyncCancellation` and must not write a response for a failure (FR-007). It is free of class declarations (FR-022)
 - [ ] T021a [US2] Integration test: a handler that throws, and one that hits a fatal error, each get a 500 from the extension and the next request is answered (SC-004)
 - [ ] T022 [US2] Contract tests for scenarios 1 to 6 of US2 through interface fakes
 - [ ] T023 [US2] Update README: remove the stale "REMOTE_ADDR not available" and scheme limitations; document that forwarded headers are the application's concern

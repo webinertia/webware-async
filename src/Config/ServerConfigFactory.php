@@ -12,7 +12,9 @@ use TrueAsync\HttpServerConfig;
 use TrueAsync\HttpServerException;
 use Webware\Async\ConfigProvider;
 use Webware\Async\Exception\ConfigurationException;
+use Webware\Async\Exception\ExtensionNotLoadedException;
 use Webware\Async\PathResolver;
+use Webware\Async\Server\ExtensionGuard;
 
 use function array_map;
 use function Async\available_parallelism;
@@ -34,16 +36,20 @@ final readonly class ServerConfigFactory
         private ListenerConfigurator $listeners = new ListenerConfigurator(),
         private CompressionConfigurator $compression = new CompressionConfigurator(),
         private LogConfigurator $log = new LogConfigurator(),
+        private ExtensionGuard $guard = new ExtensionGuard(),
     ) {}
 
     /**
      * @param array<string, mixed> $settings
      * @throws ConfigurationException
+     * @throws ExtensionNotLoadedException
      * @throws HttpServerException
      * @throws InvariantViolationException
      */
     public function create(array $settings, PathResolver $paths): HttpServerConfig
     {
+        $this->guard->assertLoaded();
+
         $valid  = $this->validator->validate($settings);
         $config = new HttpServerConfig();
 
@@ -64,6 +70,19 @@ final readonly class ServerConfigFactory
         $this->hotReload($config, $valid['hot_reload'], $workers, $paths);
 
         return $config;
+    }
+
+    /**
+     * Validates without needing the extension.
+     *
+     * @param array<string, mixed> $settings
+     * @return ValidConfig
+     * @throws ConfigurationException
+     * @throws InvariantViolationException
+     */
+    public function validate(array $settings): array
+    {
+        return $this->validator->validate($settings);
     }
 
     /**
@@ -140,6 +159,7 @@ final readonly class ServerConfigFactory
      * @throws ContainerExceptionInterface
      * @throws HttpServerException
      * @throws InvariantViolationException
+     * @throws ExtensionNotLoadedException
      * @throws NotFoundExceptionInterface
      */
     public function __invoke(ContainerInterface $container): HttpServerConfig
