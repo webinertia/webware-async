@@ -12,7 +12,7 @@ use TrueAsync\HttpServerConfig;
 use TrueAsync\HttpServerException;
 use Webware\Async\ConfigProvider;
 use Webware\Async\Exception\ConfigurationException;
-use Webware\Async\Support\PathResolver;
+use Webware\Async\PathResolver;
 
 use function array_map;
 use function Async\available_parallelism;

@@ -11,7 +11,7 @@ use TrueAsync\HttpServerConfig;
 use TrueAsync\LogSeverity;
 use Webware\Async\Config\ServerConfigFactory;
 use Webware\Async\ConfigProvider;
-use Webware\Async\Support\PathResolver;
+use Webware\Async\PathResolver;
 
 use function extension_loaded;
 

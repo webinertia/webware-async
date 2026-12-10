@@ -21,7 +21,7 @@ description: "Task list for the Mezzio async runtime"
 
 ## Phase 1: Setup
 
-- [X] T004 Delete `src/Runtime/`, `src/Console/Container/AsyncStartCommandFactory.php` and the old unit tests. Move salvage candidates (`CookieParser`, `HostHeader`, `UploadedFilesNormalizer`, `UploadedFileAdapter`, `PathResolver`) to their new namespaces. Done for the runtime, config, console and old Http bridge code. `PathResolver` is now `Support\PathResolver`. The four Http salvage files stay where they are until Phase 4 wires them in
+- [X] T004 Delete `src/Runtime/`, `src/Console/Container/AsyncStartCommandFactory.php` and the old unit tests. Move salvage candidates (`CookieParser`, `HostHeader`, `UploadedFilesNormalizer`, `UploadedFileAdapter`, `PathResolver`) to their new namespaces. Done for the runtime, config, console and old Http bridge code. `PathResolver` is now `PathResolver`. The four Http salvage files stay where they are until Phase 4 wires them in
 - [X] T005 Update `composer.json`: `webware/webware-event ^1.0@alpha` and `php-standard-library/type` in `require` (event needs `--ignore-platform-req=php` because `phly/phly-event-dispatcher` stops at PHP 8.5, so the flag is also in `webware-ci.json` `composer_options` and the integration workflow), `webware/webware-console` and `webware/provider-ordering-preprocessor` in `require-dev`. Still to do: `suggest` entries, and `#[LoadAfter(...)]` on `ConfigProvider` once a provider it must override exists. `laminas/laminas-httphandlerrunner` is added only if T041 keeps the optional runner
 - [X] T006 [P] Create `Exception/` types (`ExceptionInterface`, `ConfigurationException`, `ExtensionNotLoadedException`, `BootstrapException`, `ProcessControlException`)
 
