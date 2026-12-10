@@ -5,44 +5,59 @@ declare(strict_types=1);
 namespace Webware\Async\Config;
 
 use TrueAsync\HttpServerConfig;
+use TrueAsync\HttpServerException;
 
+/**
+ * @import-type Listener from ListenerValidator
+ *
+ * @internal
+ */
 final readonly class ListenerConfigurator
 {
-    public function __construct(
-        private ValueNormalizer $values,
-    ) {}
-
     /**
-     * @param array<array-key, mixed> $http
+     * @param list<Listener> $listeners
+     * @throws HttpServerException
      */
-    public function configure(HttpServerConfig $config, array $http): void
+    public function configure(HttpServerConfig $config, array $listeners): void
     {
-        $tls = $this->values->bool($http['tls'] ?? false, false);
-
-        $config->addListener(
-            $this->values->string($http['host'] ?? null, '0.0.0.0'),
-            $this->values->int($http['port'] ?? null, 8080),
-            $tls,
-        );
-
-        if ($tls) {
-            $this->configureTls($config, $http);
+        foreach ($listeners as $listener) {
+            $this->add($config, $listener);
         }
     }
 
     /**
-     * @param array<array-key, mixed> $http
+     * @param Listener $listener
+     * @throws HttpServerException
      */
-    private function configureTls(HttpServerConfig $config, array $http): void
+    private function add(HttpServerConfig $config, array $listener): void
     {
-        $certificate = $this->values->string($http['certificate'] ?? null, '');
-        $privateKey  = $this->values->string($http['private_key'] ?? null, '');
+        $path = $listener['path'];
+        if (null !== $path) {
+            $config->addUnixListener($path);
 
-        if ('' === $certificate || '' === $privateKey) {
             return;
         }
 
-        $config->setCertificate($certificate);
-        $config->setPrivateKey($privateKey);
+        /** @var string $host */
+        $host = $listener['host'];
+        /** @var int $port */
+        $port = $listener['port'];
+
+        match ($listener['protocol']) {
+            'http2' => $config->addHttp2Listener(
+                host: $host,
+                port: $port,
+                tls : $listener['tls'],
+            ),
+            'http3' => $config->addHttp3Listener(
+                host: $host,
+                port: $port,
+            ),
+            default => $config->addHttp1Listener(
+                host: $host,
+                port: $port,
+                tls : $listener['tls'],
+            ),
+        };
     }
 }

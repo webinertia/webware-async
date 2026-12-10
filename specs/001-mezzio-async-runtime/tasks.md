@@ -21,16 +21,16 @@ description: "Task list for the Mezzio async runtime"
 
 ## Phase 1: Setup
 
-- [ ] T004 Delete `src/Runtime/`, `src/Console/Container/AsyncStartCommandFactory.php` and the old unit tests. Move salvage candidates (`CookieParser`, `HostHeader`, `UploadedFilesNormalizer`, `UploadedFileAdapter`, `PathResolver`) to their new namespaces
-- [ ] T005 Update `composer.json`: add `webware/webware-event` (PSR-14, owner decision) and `php-standard-library/psl` to `require`; add `webware/webware-console` and `webware/provider-ordering-preprocessor` to `require-dev` and `suggest`; keep `php ^8.6`. `laminas/laminas-httphandlerrunner` is added only if T041 keeps the optional runner. Put `#[LoadAfter(...)]` on `ConfigProvider` for any provider it must override, and read the package's README for the exact use
-- [ ] T006 [P] Create `Exception/` types (`ExceptionInterface`, `ConfigurationException`, `ExtensionNotLoadedException`, `BootstrapException`, `ProcessControlException`)
+- [X] T004 Delete `src/Runtime/`, `src/Console/Container/AsyncStartCommandFactory.php` and the old unit tests. Move salvage candidates (`CookieParser`, `HostHeader`, `UploadedFilesNormalizer`, `UploadedFileAdapter`, `PathResolver`) to their new namespaces. Done for the runtime, config, console and old Http bridge code. `PathResolver` is now `Support\PathResolver`. The four Http salvage files stay where they are until Phase 4 wires them in
+- [X] T005 Update `composer.json`: `webware/webware-event ^1.0@alpha` and `php-standard-library/type` in `require` (event needs `--ignore-platform-req=php` because `phly/phly-event-dispatcher` stops at PHP 8.5, so the flag is also in `webware-ci.json` `composer_options` and the integration workflow), `webware/webware-console` and `webware/provider-ordering-preprocessor` in `require-dev`. Still to do: `suggest` entries, and `#[LoadAfter(...)]` on `ConfigProvider` once a provider it must override exists. `laminas/laminas-httphandlerrunner` is added only if T041 keeps the optional runner
+- [X] T006 [P] Create `Exception/` types (`ExceptionInterface`, `ConfigurationException`, `ExtensionNotLoadedException`, `BootstrapException`, `ProcessControlException`)
 
 ## Phase 2: Foundation (blocks all stories)
 
-- [ ] T007 Config shape per data-model.md under the `ConfigProvider::HTTP_SERVER` constant, plus constants for the package-only keys. No package-side config classes
-- [ ] T008 `Config\ServerConfigFactory` returning a validated `TrueAsync\HttpServerConfig` from `$config[ConfigProvider::HTTP_SERVER]`. Validation is a pure `Psl\Type` step on the array, unit tested for every invalid value without the extension. Applying the result to the final `HttpServerConfig` is covered by the integration suite
+- [X] T007 Config shape per data-model.md under the `ConfigProvider::HTTP_SERVER` constant, plus constants for the package-only keys. No package-side config classes
+- [X] T008 `Config\ServerConfigValidator` (pure `Psl\Type` validation, with `ServerConfigSchema`, `ListenerValidator`, `LogValidator`) and `Config\ServerConfigFactory`, which applies the result to a `TrueAsync\HttpServerConfig` through `ListenerConfigurator`, `CompressionConfigurator` and `LogConfigurator`. Validation is unit tested for every invalid value without the extension. Applying it is covered by the integration suite. Filesystem checks (readable certificate, existing watch paths, writable pid directory) are not in the validator: they need the application root and belong to the launcher (T012)
 - [ ] T009 [P] `Server\ServerAdapterInterface` and `Server\TrueAsyncServerAdapter` (the only `new HttpServer`)
-- [ ] T010 Removed: `ServerConfigFactory` (T008) returns the `HttpServerConfig` directly, so no builder is needed
+- [X] T010 Removed: `ServerConfigFactory` (T008) returns the `HttpServerConfig` directly, so no builder is needed
 - [ ] T011 `ConfigProvider` with defaults, CLI-only dependencies, and the `ConsoleInterface::class` commands map
 
 ## Phase 3: US1 Zero-change adoption (P1) and US3 Multi-worker boot (P1)

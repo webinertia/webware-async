@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webware\Async\Runtime;
+namespace Webware\Async\Support;
 
 use function preg_match;
 use function rtrim;
