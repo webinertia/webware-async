@@ -16,6 +16,7 @@ use Mezzio\Router\FastRouteRouter\ConfigProvider as FastRouteConfigProvider;
 use Webware\Async\ConfigProvider as AsyncConfigProvider;
 
 use function dirname;
+use function getenv;
 
 /**
  * Builds a Mezzio container the way the skeleton does: a config aggregator, then a service manager.
@@ -35,7 +36,7 @@ final readonly class ContainerBuilder
             FastRouteConfigProvider::class,
             AsyncConfigProvider::class,
             new ArrayProvider([
-                'dependencies'                   => [
+                'dependencies' => [
                     'invokables' => [WorkerIdentity::class => WorkerIdentity::class],
                     'factories'  => [
                         PingHandler::class     => ReflectionBasedAbstractFactory::class,
@@ -43,16 +44,26 @@ final readonly class ContainerBuilder
                         RedirectHandler::class => ReflectionBasedAbstractFactory::class,
                     ],
                 ],
-                AsyncConfigProvider::HTTP_SERVER => [
-                    AsyncConfigProvider::BOOTSTRAP => [
-                        'autoload' =>
-                            dirname(
-                                path  : __DIR__,
-                                levels: 4,
-                            ) . '/vendor/autoload.php',
-                    ],
-                    AsyncConfigProvider::LOG       => ['severity' => 'off'],
-                ],
+                AsyncConfigProvider::HTTP_SERVER =>
+                    [
+                        AsyncConfigProvider::BOOTSTRAP     => [
+                            'autoload' =>
+                                dirname(
+                                    path  : __DIR__,
+                                    levels: 4,
+                                ) . '/vendor/autoload.php',
+                        ],
+                        AsyncConfigProvider::LOG           => ['severity' => 'off'],
+                        AsyncConfigProvider::STATIC_MOUNTS => [[
+                            'prefix' => '/assets/',
+                            'root'   => dirname(__DIR__) . '/assets',
+                        ]],
+                    ]
+                        + (
+                            false === getenv('ASYNC_PID_FILE')
+                                ? []
+                                : [AsyncConfigProvider::PID_FILE => getenv('ASYNC_PID_FILE')]
+                        ),
             ]),
             new ArrayProvider($fixture),
         ])->getMergedConfig();

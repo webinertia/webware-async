@@ -16,6 +16,7 @@ use Webware\Async\Config\ServerConfigFactory;
 use Webware\Async\ConfigProvider;
 use Webware\Async\Launcher\ServerLauncher;
 use Webware\Async\PathResolver;
+use Webware\Async\Process\RunState;
 use Webware\Async\Server\ServerAdapterInterface;
 
 final readonly class ServerLauncherFactory
@@ -37,10 +38,10 @@ final readonly class ServerLauncherFactory
         return new ServerLauncher(
             adapter      : Type\instance_of(ServerAdapterInterface::class)
                 ->assert($container->get(ServerAdapterInterface::class)),
-            configFactory: new ServerConfigFactory(),
+            configFactory: new ServerConfigFactory(new PathResolver(Env\current_dir())),
             bootstrap    : Type\instance_of(WorkerBootstrap::class)->assert($container->get(WorkerBootstrap::class)),
-            paths        : new PathResolver(Env\current_dir()),
             settings     : $config[ConfigProvider::HTTP_SERVER],
+            runState     : Type\instance_of(RunState::class)->assert($container->get(RunState::class)),
         );
     }
 }

@@ -12,19 +12,23 @@ use TrueAsync\HttpServerConfig;
 use TrueAsync\HttpServerException;
 use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\Bootstrap\WorkerBootstrapInterface;
+use Webware\Async\Config\ListenerValidator;
 use Webware\Async\Config\ServerConfigFactory;
 use Webware\Async\ConfigProvider;
 use Webware\Async\Exception\BootstrapException;
 use Webware\Async\Exception\ConfigurationException;
 use Webware\Async\Exception\ExtensionNotLoadedException;
+use Webware\Async\Exception\ProcessControlException;
 use Webware\Async\Http\RequestDispatcher;
 use Webware\Async\Http\ResponseEmitter;
-use Webware\Async\PathResolver;
+use Webware\Async\Process\PidRecord;
+use Webware\Async\Process\RunState;
 use Webware\Async\Server\ServerAdapterInterface;
 
 use function array_key_exists;
 use function array_replace;
 use function is_file;
+use function posix_getpid;
 use function sprintf;
 
 /**
@@ -33,6 +37,7 @@ use function sprintf;
  * One worker: the application is built here, before the server starts, because the extension runs no bootloader then.
  * Several workers: this process builds nothing and every worker runs the bootloader, which builds its own application.
  *
+ * @import-type Listener from ListenerValidator
  * @type Paths = array{autoload: string, container: string, pipeline: string, routes: ?string}
  */
 final readonly class ServerLauncher implements LauncherInterface
@@ -46,8 +51,8 @@ final readonly class ServerLauncher implements LauncherInterface
         private ServerAdapterInterface $adapter,
         private ServerConfigFactory $configFactory,
         private WorkerBootstrapInterface $bootstrap,
-        private PathResolver $paths,
         private array $settings,
+        private RunState $runState,
     ) {}
 
     /**
@@ -55,6 +60,7 @@ final readonly class ServerLauncher implements LauncherInterface
      * @throws BootstrapException
      * @throws ConfigurationException
      * @throws ExtensionNotLoadedException
+     * @throws ProcessControlException
      * @throws HttpServerException
      * @throws InvariantViolationException
      * @throws TypeException
@@ -64,21 +70,30 @@ final readonly class ServerLauncher implements LauncherInterface
     {
         $settings = $this->withOverrides($overrides);
         $valid    = $this->configFactory->validate($settings);
-        $config   = $this->configFactory->create($settings, $this->paths);
+        $config   = $this->configFactory->create($settings);
 
+        $static     = $this->configFactory->staticHandlers($settings);
         $dispatcher = new RequestDispatcher(
             emitter: new ResponseEmitter($valid['stream_threshold']),
         );
 
-        if ($config->getWorkers() > 1) {
-            $this->configurePool($config, WorkerBootstrap::paths($valid['bootstrap'], $this->paths));
+        $this->runState->claim(
+            new PidRecord(posix_getpid(), $config->getWorkers(), $this->listeners($valid['listeners'])),
+        );
 
-            return $this->start($config, $dispatcher);
+        try {
+            if ($config->getWorkers() > 1) {
+                $this->configurePool($config, $this->configFactory->bootstrapPaths($valid['bootstrap']));
+            }
+
+            if (1 === $config->getWorkers()) {
+                $this->bootstrap->boot();
+            }
+
+            return $this->adapter->start($config, $dispatcher->handle(...), $static) ? 0 : 1;
+        } finally {
+            $this->runState->release();
         }
-
-        $this->bootstrap->boot();
-
-        return $this->start($config, $dispatcher);
     }
 
     /**
@@ -102,9 +117,20 @@ final readonly class ServerLauncher implements LauncherInterface
         $config->enableReloadOnSignal();
     }
 
-    private function start(HttpServerConfig $config, RequestDispatcher $dispatcher): int
+    /**
+     * @param list<Listener> $listeners
+     * @return list<string>
+     */
+    private function listeners(array $listeners): array
     {
-        return $this->adapter->start($config, $dispatcher->handle(...)) ? 0 : 1;
+        $names = [];
+        foreach ($listeners as $listener) {
+            $names[] = null === $listener['path']
+                ? "{$listener['host']}:{$listener['port']}"
+                : "unix:{$listener['path']}";
+        }
+
+        return $names;
     }
 
     /**

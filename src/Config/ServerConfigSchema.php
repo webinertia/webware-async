@@ -86,7 +86,7 @@ final readonly class ServerConfigSchema
                 'certificate' => Type\non_empty_string(),
                 'private_key' => Type\non_empty_string(),
             ])),
-            ConfigProvider::STATIC_MOUNTS          => Type\vec(Type\mixed_dict()),
+            ConfigProvider::STATIC_MOUNTS          => Type\vec(self::staticMount()),
             ConfigProvider::HOT_RELOAD             => Type\shape([
                 'enabled'     => Type\bool(),
                 'paths'       => Type\vec(Type\non_empty_string()),
@@ -108,6 +108,26 @@ final readonly class ServerConfigSchema
                     'path'     => Type\optional(Type\non_empty_string()),
                 ])),
             ]),
+        ]);
+    }
+
+    /**
+     * @throws InvariantViolationException
+     */
+    public static function staticMount(): TypeInterface
+    {
+        return Type\shape([
+            'prefix'        => Type\non_empty_string(),
+            'root'          => Type\non_empty_string(),
+            'index'         => Type\optional(Type\vec(Type\non_empty_string())),
+            'on_missing'    => Type\optional(self::literals('next', 'not_found')),
+            'dotfiles'      => Type\optional(self::literals('deny', 'allow', 'ignore')),
+            'symlinks'      => Type\optional(self::literals('reject', 'follow', 'owner_match')),
+            'precompressed' => Type\optional(Type\vec(Type\non_empty_string())),
+            'etag'          => Type\optional(Type\bool()),
+            'cache_control' => Type\optional(Type\non_empty_string()),
+            'hide'          => Type\optional(Type\vec(Type\non_empty_string())),
+            'mime_types'    => Type\optional(Type\dict(Type\non_empty_string(), Type\non_empty_string())),
         ]);
     }
 

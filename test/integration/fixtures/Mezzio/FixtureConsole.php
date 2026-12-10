@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace WebwareTestIntegration\Async\Fixtures\Mezzio;
 
 use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Command\Command;
+use Webware\Async\Console\AsyncReloadCommand;
 use Webware\Async\Console\AsyncStartCommand;
+use Webware\Async\Console\AsyncStatusCommand;
+use Webware\Async\Console\AsyncStopCommand;
 
 use function getcwd;
 
@@ -19,11 +23,17 @@ final readonly class FixtureConsole
         /** @var \Psr\Container\ContainerInterface $container */
         $container = require getcwd() . '/config/container.php';
 
-        /** @var AsyncStartCommand $command */
-        $command = $container->get(AsyncStartCommand::class);
-
         $application = new Application('webware-async fixture');
-        $application->addCommand($command);
+        foreach ([
+            AsyncStartCommand::class,
+            AsyncStopCommand::class,
+            AsyncReloadCommand::class,
+            AsyncStatusCommand::class,
+        ] as $name) {
+            /** @var Command $command */
+            $command = $container->get($name);
+            $application->addCommand($command);
+        }
 
         return $application->run();
     }

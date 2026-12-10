@@ -43,6 +43,19 @@ final class ServerConfigValidatorTest extends TestCase
     /**
      * @return iterable<string, array{array<string, mixed>}>
      */
+    public static function invalidMounts(): iterable
+    {
+        yield 'no root' => [['prefix' => '/a/']];
+        yield 'dotfile policy' => [['prefix' => '/a/', 'root' => 'r', 'dotfiles' => 'maybe']];
+        yield 'symlink policy' => [['prefix' => '/a/', 'root' => 'r', 'symlinks' => 'x']];
+        yield 'missing policy' => [['prefix' => '/a/', 'root' => 'r', 'on_missing' => 'redirect']];
+        yield 'etag' => [['prefix' => '/a/', 'root' => 'r', 'etag' => 'yes']];
+        yield 'unknown key' => [['prefix' => '/a/', 'root' => 'r', 'surprise' => 1]];
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
     public static function invalidValues(): iterable
     {
         yield 'workers zero' => [[ConfigProvider::WORKERS => 0]];
@@ -60,6 +73,42 @@ final class ServerConfigValidatorTest extends TestCase
         yield 'empty pid file' => [[ConfigProvider::PID_FILE => '']];
         yield 'reset not a map' => [[ConfigProvider::RESET => ['a']]];
         yield 'unknown key' => [['surprise' => true]];
+    }
+
+    #[Test]
+    public function aPrefixCannotBeMountedTwice(): void
+    {
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessage('is used twice');
+
+        $this->validator->validate([
+            ConfigProvider::STATIC_MOUNTS => [
+                ['prefix' => '/assets/', 'root' => 'a'],
+                ['prefix' => '/assets/', 'root' => 'b'],
+            ],
+        ]);
+    }
+
+    #[Test]
+    public function aPrefixMustEndWithASlash(): void
+    {
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessage('must start and end with a slash');
+
+        $this->validator->validate([
+            ConfigProvider::STATIC_MOUNTS => [['prefix' => '/assets', 'root' => 'public']],
+        ]);
+    }
+
+    #[Test]
+    public function aPrefixMustStartAndEndWithASlash(): void
+    {
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessage('must start and end with a slash');
+
+        $this->validator->validate([
+            ConfigProvider::STATIC_MOUNTS => [['prefix' => 'assets/', 'root' => 'public']],
+        ]);
     }
 
     #[Test]
@@ -173,6 +222,19 @@ final class ServerConfigValidatorTest extends TestCase
         $this->validator->validate([ConfigProvider::LOG => $log]);
     }
 
+    /**
+     * @param array<string, mixed> $mount
+     */
+    #[Test]
+    #[DataProvider('invalidMounts')]
+    public function invalidStaticMountSettingsAreRejected(array $mount): void
+    {
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessage('static');
+
+        $this->validator->validate([ConfigProvider::STATIC_MOUNTS => [$mount]]);
+    }
+
     #[Test]
     public function tlsListenerNeedsTlsSettings(): void
     {
@@ -273,6 +335,29 @@ final class ServerConfigValidatorTest extends TestCase
 
         static::assertSame('info', $valid[ConfigProvider::LOG]['severity']);
         static::assertCount(2, $valid[ConfigProvider::LOG]['sinks']);
+    }
+
+    #[Test]
+    public function validStaticMountsPass(): void
+    {
+        $valid = $this->validator->validate([
+            ConfigProvider::STATIC_MOUNTS => [
+                [
+                    'prefix'     => '/assets/',
+                    'root'       => 'public/assets',
+                    'dotfiles'   => 'ignore',
+                    'on_missing' => 'not_found',
+                ],
+                [
+                    'prefix'     => '/files/',
+                    'root'       => '/srv/files',
+                    'index'      => [],
+                    'mime_types' => ['webp' => 'image/webp'],
+                ],
+            ],
+        ]);
+
+        static::assertCount(2, $valid[ConfigProvider::STATIC_MOUNTS]);
     }
 
     protected function setUp(): void
