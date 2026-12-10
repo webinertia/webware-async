@@ -46,6 +46,9 @@ final readonly class ContainerBuilder
                     'invokables' => [WorkerIdentity::class => WorkerIdentity::class],
                     'factories'  => [
                         PingHandler::class       => ReflectionBasedAbstractFactory::class,
+                        SlowHandler::class       => ReflectionBasedAbstractFactory::class,
+                        ThrowingHandler::class   => ReflectionBasedAbstractFactory::class,
+                        FatalHandler::class      => ReflectionBasedAbstractFactory::class,
                         RecordingListener::class => ReflectionBasedAbstractFactory::class,
                         EventDispatcher::class   => ReflectionBasedAbstractFactory::class,
                         FormHandler::class       => ReflectionBasedAbstractFactory::class,
