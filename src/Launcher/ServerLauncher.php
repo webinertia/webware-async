@@ -81,6 +81,8 @@ final readonly class ServerLauncher implements LauncherInterface
             new PidRecord(posix_getpid(), $config->getWorkers(), $this->listeners($valid['listeners'])),
         );
 
+        $started = false;
+
         try {
             if ($config->getWorkers() > 1) {
                 $this->configurePool($config, $this->configFactory->bootstrapPaths($valid['bootstrap']));
@@ -90,7 +92,9 @@ final readonly class ServerLauncher implements LauncherInterface
                 $this->bootstrap->boot();
             }
 
-            return $this->adapter->start($config, $dispatcher->handle(...), $static) ? 0 : 1;
+            $started = $this->adapter->start($config, $dispatcher->handle(...), $static);
+
+            return $started ? 0 : 1;
         } finally {
             $this->runState->release();
         }

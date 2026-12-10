@@ -11,6 +11,9 @@ use Throwable;
 use TrueAsync\HttpServer;
 use TrueAsync\HttpServerConfig;
 use TrueAsync\StaticHandler;
+use Webware\Async\Event\ServerStartEvent;
+use Webware\Async\Event\ServerStoppedEvent;
+use Webware\Async\EventDispatch;
 
 use function Async\await;
 use function Async\signal;
@@ -23,6 +26,10 @@ use function Async\spawn;
  */
 final readonly class TrueAsyncServerAdapter implements ServerAdapterInterface
 {
+    public function __construct(
+        private EventDispatch $events = new EventDispatch(),
+    ) {}
+
     /**
      * @param list<StaticHandler> $staticHandlers
      */
@@ -46,6 +53,10 @@ final readonly class TrueAsyncServerAdapter implements ServerAdapterInterface
             );
         }
 
-        return $server->start();
+        $this->events->dispatch(new ServerStartEvent($config));
+        $started = $server->start();
+        $this->events->dispatch(new ServerStoppedEvent($started));
+
+        return $started;
     }
 }

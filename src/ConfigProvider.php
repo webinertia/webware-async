@@ -22,8 +22,8 @@ use Webware\Async\Process\PidFile;
 use Webware\Async\Process\PosixSignaller;
 use Webware\Async\Process\RunState;
 use Webware\Async\Process\SignallerInterface;
+use Webware\Async\Server\Container\ServerAdapterFactory;
 use Webware\Async\Server\ServerAdapterInterface;
-use Webware\Async\Server\TrueAsyncServerAdapter;
 use Webware\Console\ConsoleInterface;
 use Webware\ProviderOrdering\Attribute\LoadBefore;
 
@@ -118,18 +118,18 @@ final class ConfigProvider
     {
         return [
             'invokables' => [
-                ServerAdapterInterface::class => TrueAsyncServerAdapter::class,
-                SignallerInterface::class     => PosixSignaller::class,
+                SignallerInterface::class => PosixSignaller::class,
             ],
             'factories'  => [
-                ServerLauncher::class     => ServerLauncherFactory::class,
-                WorkerBootstrap::class    => WorkerBootstrapFactory::class,
-                AsyncStartCommand::class  => AsyncStartCommandFactory::class,
-                AsyncStopCommand::class   => AsyncStopCommandFactory::class,
-                AsyncReloadCommand::class => AsyncReloadCommandFactory::class,
-                AsyncStatusCommand::class => AsyncStatusCommandFactory::class,
-                PidFile::class            => PidFileFactory::class,
-                RunState::class           => RunStateFactory::class,
+                ServerAdapterInterface::class => ServerAdapterFactory::class,
+                ServerLauncher::class         => ServerLauncherFactory::class,
+                WorkerBootstrap::class        => WorkerBootstrapFactory::class,
+                AsyncStartCommand::class      => AsyncStartCommandFactory::class,
+                AsyncStopCommand::class       => AsyncStopCommandFactory::class,
+                AsyncReloadCommand::class     => AsyncReloadCommandFactory::class,
+                AsyncStatusCommand::class     => AsyncStatusCommandFactory::class,
+                PidFile::class                => PidFileFactory::class,
+                RunState::class               => RunStateFactory::class,
             ],
         ];
     }

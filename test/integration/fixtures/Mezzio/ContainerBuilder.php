@@ -13,7 +13,12 @@ use Laminas\ServiceManager\ServiceManager;
 use Mezzio\ConfigProvider as MezzioConfigProvider;
 use Mezzio\Router\ConfigProvider as RouterConfigProvider;
 use Mezzio\Router\FastRouteRouter\ConfigProvider as FastRouteConfigProvider;
+use Phly\EventDispatcher\EventDispatcher;
 use Webware\Async\ConfigProvider as AsyncConfigProvider;
+use Webware\Async\Event\ResponseSentEvent;
+use Webware\Async\Event\ServerStartEvent;
+use Webware\Async\Event\WorkerStartedEvent;
+use Webware\Event\ConfigProvider as EventConfigProvider;
 
 use function dirname;
 use function getenv;
@@ -35,13 +40,16 @@ final readonly class ContainerBuilder
             RouterConfigProvider::class,
             FastRouteConfigProvider::class,
             AsyncConfigProvider::class,
+            EventConfigProvider::class,
             new ArrayProvider([
                 'dependencies' => [
                     'invokables' => [WorkerIdentity::class => WorkerIdentity::class],
                     'factories'  => [
-                        PingHandler::class     => ReflectionBasedAbstractFactory::class,
-                        FormHandler::class     => ReflectionBasedAbstractFactory::class,
-                        RedirectHandler::class => ReflectionBasedAbstractFactory::class,
+                        PingHandler::class       => ReflectionBasedAbstractFactory::class,
+                        RecordingListener::class => ReflectionBasedAbstractFactory::class,
+                        EventDispatcher::class   => ReflectionBasedAbstractFactory::class,
+                        FormHandler::class       => ReflectionBasedAbstractFactory::class,
+                        RedirectHandler::class   => ReflectionBasedAbstractFactory::class,
                     ],
                 ],
                 AsyncConfigProvider::HTTP_SERVER =>
@@ -53,7 +61,18 @@ final readonly class ContainerBuilder
                                     levels: 4,
                                 ) . '/vendor/autoload.php',
                         ],
-                        AsyncConfigProvider::LOG           => ['severity' => 'off'],
+                        AsyncConfigProvider::LOG           => false === getenv('ASYNC_ACCESS_LOG')
+                            ? ['severity' => 'off']
+                            : [
+                                'severity' => 'info',
+                                'sinks'    => [[
+                                    'type'     => 'file',
+                                    'path'     => getenv('ASYNC_ACCESS_LOG'),
+                                    'format'   => 'json',
+                                    'category' => 'access',
+                                    'level'    => 'info',
+                                ]],
+                            ],
                         AsyncConfigProvider::STATIC_MOUNTS => [[
                             'prefix' => '/assets/',
                             'root'   => dirname(__DIR__) . '/assets',
@@ -64,6 +83,13 @@ final readonly class ContainerBuilder
                                 ? []
                                 : [AsyncConfigProvider::PID_FILE => getenv('ASYNC_PID_FILE')]
                         ),
+                'listeners'    => false === getenv('ASYNC_EVENT_LOG')
+                    ? []
+                    : [
+                        ResponseSentEvent::class  => [RecordingListener::class],
+                        WorkerStartedEvent::class => [RecordingListener::class],
+                        ServerStartEvent::class   => [RecordingListener::class],
+                    ],
             ]),
             new ArrayProvider($fixture),
         ])->getMergedConfig();

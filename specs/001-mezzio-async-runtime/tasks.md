@@ -72,10 +72,10 @@ description: "Task list for the Mezzio async runtime"
 
 ## Phase 7: US7 Isolation and events (P3), US8 Access log (P3)
 
-- [ ] T031 [P] [US7] `Event\*` value objects dispatched through `webware-event`, and `Listener\Container\` factories. First read `webware-event` for how it registers listeners and whether it works inside a worker thread
+- [X] T031 [P] [US7] `Event\ServerStartEvent`, `WorkerStartedEvent`, `ResponseSentEvent` and `ServerStoppedEvent`, dispatched through `webware-event` by `EventDispatch` (package root, because the guard requires `Event\*` to be events). A worker resolves its own dispatcher, so each thread dispatches through the dispatcher of its own container. No listener factories were needed: listeners are registered through `webware-event` own `listeners` key and resolved lazily. The host must register a factory for `Phly\EventDispatcher\EventDispatcher`, which `webware-event` aliases but does not factory
 - [ ] T032 [P] [US7] Provisional (owner: revisit when a real service is met). Ship only `Isolation\StatefulServiceInterface` (`resetState(): void`) and the smallest tracker that resets and forgets stateful instances obtained during a request after the response (modelled on `Laminas\View\HelperPluginManager::resetState()`). Do NOT build the configured `service id => method` fallback or a container initializer until a concrete service needs it, and record what that service showed about the right seam. Prove it with one stateful service shared across two requests
 - [ ] T033 [US7] Integration test: concurrent requests, no `Async\request_context()` cross-talk
-- [ ] T034 [US8] Map `log` settings to `setLogSinks()` including an `access` category sink (native OpenTelemetry access log, no PSR-3 class), and test it with one worker and with a pool
+- [X] T034 [US8] Map `log` settings to `setLogSinks()` including an `access` category sink (native OpenTelemetry access log, no PSR-3 class), tested with one worker and with a pool: the access log file names the requests and carries OpenTelemetry attributes
 - Deferred, not v1: exposing runtime statistics. `getStats()` works only inside the server process, so a separate `async:status` process cannot read it. Needs a mechanism (for example a signal that makes the server write stats to a file) before it becomes a task
 
 ## Phase 8: Polish

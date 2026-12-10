@@ -8,6 +8,10 @@ use Throwable;
 use TrueAsync\HttpRequest;
 use TrueAsync\HttpResponse;
 use Webware\Async\Bootstrap\WorkerState;
+use Webware\Async\Event\ResponseSentEvent;
+use Webware\Async\EventDispatch;
+
+use function hrtime;
 
 /**
  * The handler registered with the extension server.
@@ -28,8 +32,18 @@ final readonly class RequestDispatcher
      */
     public function handle(HttpRequest $request, HttpResponse $response): void
     {
-        $psr = $this->requests->create($request);
+        $psr   = $this->requests->create($request);
+        $start = hrtime(true);
 
-        $this->emitter->emit(WorkerState::handler()->handle($psr), $response, $psr->getMethod());
+        $result = WorkerState::handler()->handle($psr);
+        $this->emitter->emit($result, $response, $psr->getMethod());
+
+        EventDispatch::fromContainer(WorkerState::container())->dispatch(new ResponseSentEvent(
+            method    : $psr->getMethod(),
+            path      : $psr->getUri()->getPath(),
+            status    : $result->getStatusCode(),
+            durationMs: (hrtime(true) - $start) / 1_000_000,
+            workerId  : WorkerState::id(),
+        ));
     }
 }

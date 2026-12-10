@@ -13,6 +13,8 @@ use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Webware\Async\Event\WorkerStartedEvent;
+use Webware\Async\EventDispatch;
 use Webware\Async\Exception\BootstrapException;
 use Webware\Async\PathResolver;
 
@@ -83,6 +85,8 @@ final readonly class WorkerBootstrap implements WorkerBootstrapInterface
         }
 
         WorkerState::set($app, $container);
+
+        EventDispatch::fromContainer($container)->dispatch(new WorkerStartedEvent(WorkerState::id()));
     }
 
     /**
