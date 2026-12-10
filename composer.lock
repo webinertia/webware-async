@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dd1c7eab92900a8c39088a525839418c",
+    "content-hash": "33a7e16830bc80535cae52782ef65b78",
     "packages": [
         {
             "name": "laminas/laminas-diactoros",
@@ -420,6 +420,71 @@
             },
             "time": "2026-10-27T23:29:50+00:00",
             "published-time": "2026-10-28T15:57:51+00:00"
+        },
+        {
+            "name": "php-standard-library/env",
+            "version": "6.4.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-standard-library/env.git",
+                "reference": "fc32cc1841015dd83a45b442cfa241fadd3f4c95"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-standard-library/env/zipball/fc32cc1841015dd83a45b442cfa241fadd3f4c95",
+                "reference": "fc32cc1841015dd83a45b442cfa241fadd3f4c95",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+                "php-standard-library/foundation": "^6.0"
+            },
+            "conflict": {
+                "azjezz/psl": "*"
+            },
+            "require-dev": {
+                "php-standard-library/filesystem": "^6.0",
+                "phpunit/phpunit": "^13.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-next": "6.4.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Psl/bootstrap.php"
+                ],
+                "psr-4": {
+                    "Psl\\Env\\": "src/Psl/Env/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://github.com/php-standard-library/php-standard-library/graphs/contributors"
+                }
+            ],
+            "description": "Functions for inspecting and modifying environment variables, working directory, and paths",
+            "homepage": "https://php-standard-library.dev",
+            "keywords": [
+                "env",
+                "environment"
+            ],
+            "support": {
+                "source": "https://github.com/php-standard-library/env/tree/6.4.2"
+            },
+            "time": "2026-10-27T23:29:50+00:00",
+            "published-time": "2026-10-28T15:57:49+00:00"
         },
         {
             "name": "php-standard-library/foundation",

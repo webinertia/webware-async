@@ -6,6 +6,8 @@ namespace Webware\Async\Launcher;
 
 use Override;
 use Psl\Exception\InvariantViolationException;
+use Psl\Type;
+use Psl\Type\Exception\Exception as TypeException;
 use TrueAsync\HttpServerConfig;
 use TrueAsync\HttpServerException;
 use Webware\Async\Bootstrap\WorkerBootstrap;
@@ -55,6 +57,7 @@ final readonly class ServerLauncher implements LauncherInterface
      * @throws ExtensionNotLoadedException
      * @throws HttpServerException
      * @throws InvariantViolationException
+     * @throws TypeException
      */
     #[Override]
     public function launch(array $overrides = []): int
@@ -112,17 +115,17 @@ final readonly class ServerLauncher implements LauncherInterface
      *
      * @param array<string, mixed> $overrides
      * @return array<string, mixed>
+     * @throws InvariantViolationException
+     * @throws TypeException
      */
     private function withOverrides(array $overrides): array
     {
         $settings = array_replace($this->settings, $overrides);
 
         if (array_key_exists(ConfigProvider::LISTENERS, $overrides)) {
-            /** @var list<array<string, mixed>> $configured */
-            $configured = $this->settings[ConfigProvider::LISTENERS] ?? [];
-
-            /** @var list<array<string, mixed>> $requested */
-            $requested = $overrides[ConfigProvider::LISTENERS];
+            $listeners  = Type\vec(Type\mixed_dict());
+            $requested  = $listeners->assert($overrides[ConfigProvider::LISTENERS]);
+            $configured = $listeners->assert($this->settings[ConfigProvider::LISTENERS] ?? []);
 
             $configured[0] = ($requested[0] ?? []) + ($configured[0] ?? []);
 
@@ -133,9 +136,8 @@ final readonly class ServerLauncher implements LauncherInterface
             return $settings;
         }
 
-        /** @var array{paths?: list<string>} $reload */
-        $reload = $this->settings[ConfigProvider::HOT_RELOAD] ?? [];
-        $paths  = $reload['paths'] ?? [];
+        $reload = Type\mixed_dict()->assert($this->settings[ConfigProvider::HOT_RELOAD] ?? []);
+        $paths  = Type\vec(Type\non_empty_string())->assert($reload['paths'] ?? []);
 
         $settings[ConfigProvider::HOT_RELOAD] =
             [

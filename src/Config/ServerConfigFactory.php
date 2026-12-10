@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Webware\Async\Config;
 
 use Psl\Exception\InvariantViolationException;
-use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\ContainerInterface;
-use Psr\Container\NotFoundExceptionInterface;
+use Psl\Type\Exception\Exception as TypeException;
 use TrueAsync\HttpServerConfig;
 use TrueAsync\HttpServerException;
 use Webware\Async\ConfigProvider;
@@ -18,7 +16,6 @@ use Webware\Async\Server\ExtensionGuard;
 
 use function array_map;
 use function Async\available_parallelism;
-use function getcwd;
 use function min;
 
 /**
@@ -45,6 +42,7 @@ final readonly class ServerConfigFactory
      * @throws ExtensionNotLoadedException
      * @throws HttpServerException
      * @throws InvariantViolationException
+     * @throws TypeException
      */
     public function create(array $settings, PathResolver $paths): HttpServerConfig
     {
@@ -152,21 +150,5 @@ final readonly class ServerConfigFactory
         $cap     = $valid['max_workers'];
 
         return null === $cap ? $workers : min($workers, $cap);
-    }
-
-    /**
-     * @throws ConfigurationException
-     * @throws ContainerExceptionInterface
-     * @throws HttpServerException
-     * @throws InvariantViolationException
-     * @throws ExtensionNotLoadedException
-     * @throws NotFoundExceptionInterface
-     */
-    public function __invoke(ContainerInterface $container): HttpServerConfig
-    {
-        /** @var array<string, array<string, mixed>> $config */
-        $config = $container->get('config');
-
-        return $this->create($config[ConfigProvider::HTTP_SERVER] ?? [], new PathResolver((string) getcwd()));
     }
 }

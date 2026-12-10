@@ -25,6 +25,7 @@
         "ext-true_async": "*",
         "ext-true_async_server": "*",
         "laminas/laminas-diactoros": "^3.10",
+        "php-standard-library/env": "^6.4",
         "php-standard-library/type": "^6.4.2",
         "psr/container": "^2.0",
         "psr/http-message": "^1.1 || ^2.0",

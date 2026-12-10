@@ -24,12 +24,12 @@ final class ServerConfigValidatorTest extends TestCase
      */
     public static function invalidLogSettings(): iterable
     {
-        yield 'severity' => [['severity' => 'notice'], 'Unknown log severity "notice"'];
-        yield 'stream sink' => [['sinks' => [['type' => 'stream']]], 'type "stream" is not allowed'];
+        yield 'severity' => [['severity' => 'notice'], 'at path "log.severity"'];
+        yield 'stream sink' => [['sinks' => [['type' => 'stream']]], 'at path "log.sinks.0.type"'];
         yield 'file without path' => [['sinks' => [['type' => 'file']]], 'a file sink needs a path'];
-        yield 'format' => [['sinks' => [['type' => 'stderr', 'format' => 'xml']]], 'unknown format "xml"'];
-        yield 'category' => [['sinks' => [['type' => 'stderr', 'category' => 'x']]], 'unknown category "x"'];
-        yield 'level' => [['sinks' => [['type' => 'stderr', 'level' => 'loud']]], 'unknown level "loud"'];
+        yield 'format' => [['sinks' => [['type' => 'stderr', 'format' => 'xml']]], 'at path "log.sinks.0.format"'];
+        yield 'category' => [['sinks' => [['type' => 'stderr', 'category' => 'x']]], 'at path "log.sinks.0.category"'];
+        yield 'level' => [['sinks' => [['type' => 'stderr', 'level' => 'loud']]], 'at path "log.sinks.0.level"'];
         yield 'too many sinks' => [
             ['sinks' => array_fill(
                 start_index: 0,
@@ -232,7 +232,7 @@ final class ServerConfigValidatorTest extends TestCase
     public function unknownProtocolIsRejected(): void
     {
         $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('unknown protocol "spdy"');
+        $this->expectExceptionMessage('at path "listeners.0.protocol"');
 
         $this->validator->validate([ConfigProvider::LISTENERS => [['protocol' => 'spdy']]]);
     }

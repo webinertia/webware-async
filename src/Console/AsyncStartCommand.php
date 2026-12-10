@@ -78,34 +78,32 @@ final class AsyncStartCommand extends Command
     {
         $overrides = [];
 
-        /** @var string|null $workers */
-        $workers = $input->getOption('workers');
+        $workers = Type\nullable(Type\positive_int())->coerce($input->getOption('workers'));
         if (null !== $workers) {
-            $overrides[ConfigProvider::WORKERS] = Type\positive_int()->coerce($workers);
+            $overrides[ConfigProvider::WORKERS] = $workers;
         }
 
         $listener = [];
 
-        /** @var string|null $host */
-        $host = $input->getOption('host');
+        $host = Type\nullable(Type\non_empty_string())->assert($input->getOption('host'));
         if (null !== $host) {
-            $listener['host'] = Type\non_empty_string()->assert($host);
+            $listener['host'] = $host;
         }
 
-        /** @var string|null $port */
-        $port = $input->getOption('port');
+        $port = Type\nullable(Type\int_range(
+            min: 1,
+            max: 65_535,
+        ))
+            ->coerce($input->getOption('port'));
         if (null !== $port) {
-            $listener['port'] = Type\int_range(
-                min: 1,
-                max: 65_535,
-            )->coerce($port);
+            $listener['port'] = $port;
         }
 
         if ([] !== $listener) {
             $overrides[ConfigProvider::LISTENERS] = [$listener];
         }
 
-        if (true === $input->getOption('hot-reload')) {
+        if (Type\bool()->assert($input->getOption('hot-reload'))) {
             $overrides[ConfigProvider::HOT_RELOAD] = ['enabled' => true];
         }
 

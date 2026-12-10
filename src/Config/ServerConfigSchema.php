@@ -19,10 +19,24 @@ final readonly class ServerConfigSchema
     /**
      * @throws InvariantViolationException
      */
+    public static function bootstrap(): TypeInterface
+    {
+        return Type\shape([
+            'autoload'  => Type\nullable(Type\non_empty_string()),
+            'container' => Type\nullable(Type\non_empty_string()),
+            'pipeline'  => Type\nullable(Type\non_empty_string()),
+            'routes'    => Type\nullable(Type\non_empty_string()),
+        ]);
+    }
+
+    /**
+     * @throws InvariantViolationException
+     */
     public static function create(): TypeInterface
     {
         $uint     = Type\uint();
         $nullUint = Type\nullable(Type\positive_int());
+        $severity = self::literals('off', 'debug', 'info', 'warn', 'error');
 
         return Type\shape([
             ConfigProvider::LISTENERS              => Type\vec(
@@ -33,7 +47,7 @@ final readonly class ServerConfigSchema
                         max: 65_535,
                     )),
                     'path'     => Type\optional(Type\non_empty_string()),
-                    'protocol' => Type\optional(Type\string()),
+                    'protocol' => Type\optional(self::literals('http1', 'http2', 'http3', 'unix')),
                     'tls'      => Type\optional(Type\bool()),
                 ]),
             ),
@@ -81,24 +95,32 @@ final readonly class ServerConfigSchema
                 'max_hold_ms' => $uint,
             ]),
             ConfigProvider::STREAM_THRESHOLD       => Type\positive_int(),
-            ConfigProvider::BOOTSTRAP              => Type\shape([
-                'autoload'  => Type\nullable(Type\non_empty_string()),
-                'container' => Type\nullable(Type\non_empty_string()),
-                'pipeline'  => Type\nullable(Type\non_empty_string()),
-                'routes'    => Type\nullable(Type\non_empty_string()),
-            ]),
+            ConfigProvider::BOOTSTRAP              => self::bootstrap(),
             ConfigProvider::PID_FILE               => Type\non_empty_string(),
             ConfigProvider::RESET                  => Type\dict(Type\non_empty_string(), Type\non_empty_string()),
             ConfigProvider::LOG                    => Type\shape([
-                'severity' => Type\string(),
+                'severity' => $severity,
                 'sinks'    => Type\vec(Type\shape([
-                    'type'     => Type\string(),
-                    'format'   => Type\optional(Type\string()),
-                    'category' => Type\optional(Type\string()),
-                    'level'    => Type\optional(Type\string()),
+                    'type'     => self::literals('stderr', 'stdout', 'file'),
+                    'format'   => Type\optional(self::literals('plain', 'logfmt', 'json', 'pretty')),
+                    'category' => Type\optional(self::literals('app', 'access', 'all')),
+                    'level'    => Type\optional($severity),
                     'path'     => Type\optional(Type\non_empty_string()),
                 ])),
             ]),
         ]);
+    }
+
+    /**
+     * @throws InvariantViolationException
+     */
+    private static function literals(string $first, string $second, string ...$rest): TypeInterface
+    {
+        $types = [Type\literal_scalar($first), Type\literal_scalar($second)];
+        foreach ($rest as $value) {
+            $types[] = Type\literal_scalar($value);
+        }
+
+        return Type\union(...$types);
     }
 }
