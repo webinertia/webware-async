@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Webware\Async\Console;
 
 use Override;
+use Psl\Exception\InvariantViolationException;
+use Psl\Type;
+use Psl\Type\Exception\Exception as TypeException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Exception\ExceptionInterface as ConsoleException;
@@ -16,7 +19,6 @@ use Webware\Async\Exception\ConfigurationException;
 use Webware\Async\Exception\ExceptionInterface;
 use Webware\Async\Launcher\LauncherInterface;
 
-use function ctype_digit;
 use function sprintf;
 
 #[AsCommand(name: 'async:start', description: 'Starts the TrueAsync HTTP server')]
@@ -48,13 +50,14 @@ final class AsyncStartCommand extends Command
 
     /**
      * @throws ConsoleException
+     * @throws InvariantViolationException
      */
     #[Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         try {
             return $this->launcher->launch($this->overrides($input));
-        } catch (ConfigurationException $exception) {
+        } catch (TypeException|ConfigurationException $exception) {
             $output->writeln(sprintf('<error>%s</error>', $exception->getMessage()));
 
             return self::EXIT_CONFIGURATION;
@@ -66,21 +69,10 @@ final class AsyncStartCommand extends Command
     }
 
     /**
-     * @throws ConfigurationException
-     */
-    private function integer(string $option, string $value): int
-    {
-        if (! ctype_digit($value)) {
-            throw new ConfigurationException(sprintf('The --%s option must be a positive integer.', $option));
-        }
-
-        return (int) $value;
-    }
-
-    /**
      * @return array<string, mixed>
-     * @throws ConfigurationException
      * @throws ConsoleException
+     * @throws InvariantViolationException
+     * @throws TypeException
      */
     private function overrides(InputInterface $input): array
     {
@@ -89,7 +81,7 @@ final class AsyncStartCommand extends Command
         /** @var string|null $workers */
         $workers = $input->getOption('workers');
         if (null !== $workers) {
-            $overrides[ConfigProvider::WORKERS] = $this->integer('workers', $workers);
+            $overrides[ConfigProvider::WORKERS] = Type\positive_int()->coerce($workers);
         }
 
         $listener = [];
@@ -97,13 +89,16 @@ final class AsyncStartCommand extends Command
         /** @var string|null $host */
         $host = $input->getOption('host');
         if (null !== $host) {
-            $listener['host'] = $host;
+            $listener['host'] = Type\non_empty_string()->assert($host);
         }
 
         /** @var string|null $port */
         $port = $input->getOption('port');
         if (null !== $port) {
-            $listener['port'] = $this->integer('port', $port);
+            $listener['port'] = Type\int_range(
+                min: 1,
+                max: 65_535,
+            )->coerce($port);
         }
 
         if ([] !== $listener) {

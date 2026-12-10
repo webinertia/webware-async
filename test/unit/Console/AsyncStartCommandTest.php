@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WebwareTest\Async\Console;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -17,6 +18,19 @@ use Webware\Async\Exception\ExtensionNotLoadedException;
 #[CoversClass(AsyncStartCommand::class)]
 final class AsyncStartCommandTest extends TestCase
 {
+    /**
+     * @return iterable<string, array{array<string, string>}>
+     */
+    public static function invalidOptions(): iterable
+    {
+        yield 'workers text' => [['--workers' => 'many']];
+        yield 'workers zero' => [['--workers' => '0']];
+        yield 'port text' => [['--port' => 'http']];
+        yield 'port zero' => [['--port' => '0']];
+        yield 'port too high' => [['--port' => '65536']];
+        yield 'empty host' => [['--host' => '']];
+    }
+
     #[Test]
     public function mapsAPortAloneToTheFirstListener(): void
     {
@@ -45,14 +59,18 @@ final class AsyncStartCommandTest extends TestCase
         );
     }
 
+    /**
+     * @param array<string, string> $options
+     */
     #[Test]
-    public function rejectsANonNumericOption(): void
+    #[DataProvider('invalidOptions')]
+    public function rejectsAnInvalidOptionWithExitCodeTwoBeforeStarting(array $options): void
     {
         $launcher = new RecordingLauncher();
         $tester   = new CommandTester(new AsyncStartCommand($launcher));
 
-        static::assertSame(AsyncStartCommand::EXIT_CONFIGURATION, $tester->execute(['--workers' => 'many']));
-        static::assertStringContainsString('--workers option must be a positive integer', $tester->getDisplay());
+        static::assertSame(AsyncStartCommand::EXIT_CONFIGURATION, $tester->execute($options));
+        static::assertNotSame('', $tester->getDisplay());
         static::assertNull($launcher->received);
     }
 
