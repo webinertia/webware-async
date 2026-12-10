@@ -40,9 +40,9 @@ description: "Task list for the Mezzio async runtime"
 - [X] T014 [US3] Launcher pool path: bootloader wiring, `workers = auto`, `enableReloadOnSignal()`, bootstrap failure exits non-zero (`start()` returned `false`). Verified with a real two-worker server
 - [ ] T014a [US3] Launcher signal handling for `SIGTERM`, `SIGINT` and `SIGQUIT` through `HttpServer::stop()` (FR-013). Implemented in the adapter, and SIGTERM idle stop exiting 0 is tested at one and two workers. Still to test: SIGINT, SIGQUIT, and an in-flight request finishing
 - [X] T015 [US1] Extension check producing `ExtensionNotLoadedException` with an actionable message (`Server\ExtensionGuard`, run by `ServerConfigFactory::create`)
-- [ ] T017 [US1] Integration test against two fixtures: a classic Mezzio skeleton with `config/routes.php`, and a route-provider app with no routes file (the Webware shape). Run `php vendor/bin/webware async:start`, assert a routed response from each (SC-001)
+- [X] T017 [US1] Integration test against two fixtures: a skeleton with `config/routes.php`, and a route-provider app with no routes file (routes applied by a container delegator, the Webware shape). Runs `async:start` from each fixture and asserts a routed page, 404, 405, a redirect and a form body with cookies (SC-001). The fixtures are minimal Mezzio apps built with the real Mezzio, router and service manager, not the `webware` host
 - [ ] T017a [US1] Functional smoke suite shipped with the fixtures (routed page, 404, redirect, POST form body, file upload, cookie round trip) run under the PHP built-in server and under the async server, asserting equal results (SC-002)
-- [ ] T018 [US3] Integration test: `workers = 2` answers from more than one worker, each with a booted container
+- [X] T018 [US3] Integration test: `workers = 2` answers from more than one worker, each with a booted container (both fixtures)
 - [ ] T018a [US3] Integration test that the registered handler transfers to a pool: a pool start with the real `RequestDispatcher` succeeds, and a deliberately bad handler (a class declared inside it) is rejected at `start()` (FR-022)
 
 ## Phase 4: US2 PSR-7 fidelity (P1)

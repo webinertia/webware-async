@@ -34,7 +34,10 @@
     },
     "require-dev": {
         "infection/infection": "^0.35.0",
+        "laminas/laminas-config-aggregator": "^1.21",
+        "laminas/laminas-servicemanager": "^4.6",
         "mezzio/mezzio": "^3.29",
+        "mezzio/mezzio-fastroute": "^3.15",
         "phpbench/phpbench": "^1.7",
         "phpunit/phpunit": "^13.4",
         "roave/security-advisories": "dev-master",
