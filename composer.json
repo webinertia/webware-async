@@ -47,6 +47,10 @@
         "webware/webware-console": "^1.0@alpha",
         "webware/webware-tools": "^2.1"
     },
+    "suggest": {
+        "webware/provider-ordering-preprocessor": "Honours the LoadBefore attribute on this package's ConfigProvider, so the application provider loads after it",
+        "webware/webware-console": "Lists the async:start command in the console menu"
+    },
     "extra": {
         "laminas": {
             "component": "Webware\\Async",

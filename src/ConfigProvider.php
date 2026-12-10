@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Webware\Async;
 
+// @mago-expect analysis:non-existent-use-import
+use App\ConfigProvider as AppConfigProvider;
 use Webware\Async\Bootstrap\Container\WorkerBootstrapFactory;
 use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\Console\AsyncStartCommand;
@@ -13,6 +15,7 @@ use Webware\Async\Launcher\ServerLauncher;
 use Webware\Async\Server\ServerAdapterInterface;
 use Webware\Async\Server\TrueAsyncServerAdapter;
 use Webware\Console\ConsoleInterface;
+use Webware\ProviderOrdering\Attribute\LoadBefore;
 
 use const PHP_SAPI;
 
@@ -26,6 +29,8 @@ use const PHP_SAPI;
  * application's own entries. Lists therefore default to empty, and the code that reads them applies the documented
  * default when the list is empty: one HTTP/1 listener on 0.0.0.0:8080, the watch extension php, and one stderr sink.
  */
+// @mago-expect analysis:non-existent-class-like
+#[LoadBefore(AppConfigProvider::class)]
 final class ConfigProvider
 {
     public const string HTTP_SERVER            = 'http-server';

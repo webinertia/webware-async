@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace WebwareTest\Async;
 
+use App\ConfigProvider as AppConfigProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use Webware\Async\Bootstrap\Container\WorkerBootstrapFactory;
 use Webware\Async\Bootstrap\WorkerBootstrap;
 use Webware\Async\ConfigProvider;
@@ -17,6 +19,7 @@ use Webware\Async\Launcher\ServerLauncher;
 use Webware\Async\Server\ServerAdapterInterface;
 use Webware\Async\Server\TrueAsyncServerAdapter;
 use Webware\Console\ConsoleInterface;
+use Webware\ProviderOrdering\Attribute\LoadBefore;
 
 #[CoversClass(ConfigProvider::class)]
 final class ConfigProviderTest extends TestCase
@@ -71,6 +74,15 @@ final class ConfigProviderTest extends TestCase
             $defaults[ConfigProvider::LISTENERS],
             'List defaults are applied by the consuming code.',
         );
+    }
+
+    #[Test]
+    public function loadsBeforeTheApplicationProvider(): void
+    {
+        $attributes = new ReflectionClass(ConfigProvider::class)->getAttributes(LoadBefore::class);
+
+        static::assertCount(1, $attributes);
+        static::assertSame([AppConfigProvider::class], $attributes[0]->getArguments());
     }
 
     #[Test]
