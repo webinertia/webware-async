@@ -11,7 +11,7 @@ TrueAsync HTTP server integration for Mezzio and Webware applications.
 
 The server is `TrueAsync\HttpServer` from the `true_async_server` extension. This package maps the extension to PSR-7,
 runs a Mezzio application inside it, and exposes the extension settings as configuration. The application keeps writing
-idiomatic Mezzio: the pipeline, the routes, the handlers and `public/index.php` do not change.
+idiomatic Mezzio: the pipeline, the routes and the handlers do not change, and no application code is added.
 
 ## Requirements
 
@@ -35,6 +35,8 @@ That is the whole application change. Nothing in `public/index.php`, `config/pip
 ```bash
 php vendor/bin/webware async:start
 ```
+
+The server starts from the command line, not from `public/index.php`: that file stays as it is, for FPM and for the console.
 
 `async:start` blocks until the server stops. Ctrl+C is the graceful stop: the request in flight is answered, the
 listeners close, and the process exits 0. `SIGTERM` and `SIGQUIT` behave the same way, which is what a container

@@ -18,7 +18,34 @@ php vendor/bin/webware async:start --hot-reload
 `async:start` blocks until the server stops. The options override the configuration for that run only: they do not write
 anything back to the configuration files.
 
+## Running in production
+
+A long running server is started by its supervisor, not by a web server. Whether that is a systemd unit, a container
+`CMD`, a Kubernetes `command`, or a compose `command:`, the command is the same one used locally:
+
+```bash
+php vendor/bin/webware async:start
+```
+
+What the supervisor needs from the process, and what `async:start` gives it:
+
+| Requirement | `async:start` |
+|---|---|
+| runs in the foreground, never daemonizes | yes, it blocks |
+| logs to stdout and stderr | yes, and the extension log sinks write where they are told |
+| stops on `SIGTERM` | yes, drains first and exits 0 |
+| one process per container | yes, the worker pool lives inside that process |
+| a way to make it reload | `SIGHUP`, or `async:reload` against the pid file |
+
+Set `stop_grace_period` (compose) or `TimeoutStopSec` (systemd) above `shutdown_timeout`, so the drain finishes before
+the runtime escalates to `SIGKILL`. Leave hot reload off in production: it watches files, and nothing should be editing
+them there.
+
+`public/index.php` is not involved. It stays in the repository for FPM and for the console, and no application code is
+added to it.
+
 ## Stopping
+
 
 Ctrl+C in the terminal where the server runs is the normal stop, and it is graceful: `SIGINT` is caught, the listeners
 close, the request in flight completes, and the process exits 0. `SIGTERM` and `SIGQUIT` do the same, which covers
