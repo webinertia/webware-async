@@ -109,6 +109,20 @@ of the preset artifact with only the two build argument deviations.
 
 BYO images differ: check `php -i | grep 'Scan this dir'` and put the file where that build looks.
 
+## Which URL to open
+
+`http://localhost:8080` and `http://127.0.0.1:8080` both reach the server, and nothing in the package prefers either:
+the request URI is built from the `Host` header, so open the name you want to see in links and redirects.
+
+IPv6 loopback is the exception. `wslc` publishes IPv4 only, so `http://[::1]:8080` is refused while `localhost` works
+through its IPv4 address. A client that insists on `::1` can be served by a Windows port proxy, from an elevated shell:
+
+```powershell
+netsh interface portproxy add v6tov4 listenaddress=::1 listenport=8080 connectaddress=127.0.0.1 connectport=8080
+```
+
+Docker Desktop publishes IPv6 with `-p [::1]:8080:8080` when the daemon has IPv6 enabled.
+
 ## Running as root, and bind mounts
 
 - **Root is fine for development, not for production.** The server writes one file, the pid file. Give that directory to
