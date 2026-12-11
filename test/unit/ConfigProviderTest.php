@@ -68,7 +68,6 @@ final class ConfigProviderTest extends TestCase
                 'stream_threshold'       => 1_048_576,
                 'bootstrap' => ['autoload' => null, 'container' => null, 'pipeline' => null, 'routes' => null],
                 'pid_file'  => 'data/async/server.pid',
-                'reset'     => [],
                 'log'       => ['severity' => 'warn', 'sinks' => []],
             ],
             ConfigProvider::defaults(),

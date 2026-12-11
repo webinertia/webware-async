@@ -35,7 +35,7 @@ use const PHP_SAPI;
  * Default configuration for the TrueAsync server integration.
  *
  * The settings live under HTTP_SERVER. Keys that are not TrueAsync\HttpServerConfig setters (STREAM_THRESHOLD,
- * BOOTSTRAP, PID_FILE, RESET) are package settings kept in the same array.
+ * BOOTSTRAP, PID_FILE) are package settings kept in the same array.
  *
  * The config aggregator appends list entries instead of replacing them, so a list default here would be joined by the
  * application's own entries. Lists therefore default to empty, and the code that reads them applies the documented
@@ -67,7 +67,6 @@ final class ConfigProvider
     public const string STREAM_THRESHOLD       = 'stream_threshold';
     public const string BOOTSTRAP              = 'bootstrap';
     public const string PID_FILE               = 'pid_file';
-    public const string RESET                  = 'reset';
     public const string LOG                    = 'log';
 
     public const string WORKERS_AUTO = 'auto';
@@ -103,7 +102,6 @@ final class ConfigProvider
             self::STREAM_THRESHOLD       => 1_048_576,
             self::BOOTSTRAP => ['autoload' => null, 'container' => null, 'pipeline' => null, 'routes' => null],
             self::PID_FILE  => 'data/async/server.pid',
-            self::RESET     => [],
             self::LOG       => [
                 'severity' => 'warn',
                 'sinks'    => [],

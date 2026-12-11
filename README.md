@@ -185,7 +185,8 @@ public function __invoke(ContainerInterface $container, string $name, callable $
   not done for the application.
 - Runtime statistics are not exposed. `HttpServer::getStats()` only works inside the server process, so `async:status`
   reports what the pid file recorded instead.
-- `reset` is validated but not applied in v1: no stateful service has needed it yet, so nothing is reset between requests.
+- A worker keeps its container for the life of the process, so services are long lived. Keep them stateless: there is no
+  reset mechanism in v1, only the rule that per-request state belongs to the request.
 - A reload is not guaranteed lossless: it rebuilds workers, and a connection being served by the worker that restarts
   can be dropped. Use the shutdown path when losslessness matters.
 
