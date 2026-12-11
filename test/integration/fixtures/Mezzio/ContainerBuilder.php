@@ -57,6 +57,7 @@ final readonly class ContainerBuilder
                             FatalHandler::class           => ReflectionBasedAbstractFactory::class,
                             StatusHandler::class          => ReflectionBasedAbstractFactory::class,
                             BrokenStreamHandler::class    => ReflectionBasedAbstractFactory::class,
+                            EchoTokenHandler::class       => ReflectionBasedAbstractFactory::class,
                             RecordingListener::class      => ReflectionBasedAbstractFactory::class,
                             EventDispatcher::class        => ReflectionBasedAbstractFactory::class,
                             FormHandler::class            => ReflectionBasedAbstractFactory::class,
