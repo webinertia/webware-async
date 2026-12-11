@@ -195,6 +195,16 @@ public function __invoke(ContainerInterface $container, string $name, callable $
 The full documentation lives in [docs/v1](docs/v1/README.md): installation, configuration, commands, workers, hot reload,
 static files, events, error handling, containers, parity with mezzio-swoole, and the migration from the exploratory API.
 
+Markdown is linted by the required workflow with `markdownlint-cli2` 0.24.2 and the repository's
+`markdownlint-cli2.jsonc`, so the published documentation parses cleanly. Check a docs change before pushing it:
+
+```bash
+bin/docs-lint
+```
+
+The script uses a host install of that exact version when there is one, and otherwise runs it in `node:22-bookworm-slim`
+through `wslc` or `docker`. The pinned version matters: an unpinned run reports a different set of findings.
+
 ## License
 
 BSD-3-Clause. See [LICENSE](LICENSE).

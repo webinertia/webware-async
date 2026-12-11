@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+#
+# Lints markdown with the same tool and version the required workflow uses, so a docs change can be checked before it is
+# pushed. The version matters: an unpinned run reports a different set of findings.
+#
+# Usage: bin/docs-lint [extra markdownlint-cli2 arguments...]
+#
+# Node is not part of the PHP tooling image, so when markdownlint-cli2 is not installed on the host the run happens in a
+# Node image through whichever container runtime is available.
+
+set -euo pipefail
+
+VERSION="0.24.2"
+CONFIG="markdownlint-cli2.jsonc"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+cd "${ROOT}"
+
+if command -v markdownlint-cli2 >/dev/null 2>&1; then
+    exec markdownlint-cli2 "${CONFIG}" "$@"
+fi
+
+for runtime in wslc wslc.exe docker; do
+    if command -v "${runtime}" >/dev/null 2>&1; then
+        exec "${runtime}" run --rm -v "${ROOT}:/workdir" -w /workdir node:22-bookworm-slim \
+            npx --yes "markdownlint-cli2@${VERSION}" --config "${CONFIG}" "$@"
+    fi
+done
+
+cat >&2 <<'MESSAGE'
+No way to run markdownlint-cli2 was found.
+
+Install one of:
+  - markdownlint-cli2 0.24.2 on PATH (npm install -g markdownlint-cli2@0.24.2)
+  - a container runtime: wslc, wslc.exe or docker, which runs the pinned version in node:22-bookworm-slim
+
+The required workflow lints markdown with markdownlint-cli2 0.24.2 and markdownlint-cli2.jsonc.
+MESSAGE
+exit 2
