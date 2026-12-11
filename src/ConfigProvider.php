@@ -15,7 +15,7 @@ use Webware\Async\Console\Container\AsyncReloadCommandFactory;
 use Webware\Async\Console\Container\AsyncStartCommandFactory;
 use Webware\Async\Console\Container\AsyncStatusCommandFactory;
 use Webware\Async\Console\Container\AsyncStopCommandFactory;
-use Webware\Async\Http\Container\ClientDisconnectErrorHandlerFactory;
+use Webware\Async\Http\Container\ErrorHandlerFactory;
 use Webware\Async\Launcher\Container\ServerLauncherFactory;
 use Webware\Async\Launcher\ServerLauncher;
 use Webware\Async\Process\Container\PidFileFactory;
@@ -130,7 +130,7 @@ final class ConfigProvider
                 SignallerInterface::class => PosixSignaller::class,
             ],
             'factories'  => [
-                ErrorHandler::class           => ClientDisconnectErrorHandlerFactory::class,
+                ErrorHandler::class           => ErrorHandlerFactory::class,
                 ServerAdapterInterface::class => ServerAdapterFactory::class,
                 ServerLauncher::class         => ServerLauncherFactory::class,
                 WorkerBootstrap::class        => WorkerBootstrapFactory::class,
