@@ -204,18 +204,22 @@ Consequences:
 
 ## 4. Decisions
 
-### D1. Launcher and commands first, runner override undecided
+### D1. Launcher and commands only, no runner override
 
-**Decision (revised 2026-12-08)**: a `Launcher\ServerLauncher` owns config, bootloader, signals and
-`start()`. `async:*` commands call it. A CLI-only `RequestHandlerRunnerInterface` alias is deferred to T041.
+**Decision (settled 2026-12-10)**: a `Launcher\ServerLauncher` owns config, bootloader, signals and
+`start()`. `async:*` commands call it. There is no `RequestHandlerRunnerInterface` alias and no
+`Runner\AsyncRequestHandlerRunner`; the question is closed rather than deferred.
 **Rationale**: TrueAsync Server docs: `HttpServer::start()` blocks the calling process, and in pool mode the
 parent builds no application because the handler is deep-copied and each worker builds its own in the
 bootloader. Code at the top of the entry script runs once in the parent and is never reloaded. So
 `public/index.php` is not where the application lives, which was the premise behind mezzio-swoole's runner
 swap (swoole's callbacks fire where the application is already built).
-**Remaining value of the override**: a single-worker convenience so `php public/index.php` works. Owner
-undecided, wants to see `async:start` working first.
-**Rejected**: ported mezzio-swoole shape as the primary entry.
+**Why dropping it rather than keeping it as a convenience**: a long running server in production is started by its
+supervisor (systemd unit, container `CMD`, Kubernetes `command`), not by a web server, and that command is
+`async:start`. With an alias the same file would mean "handle one request, exit" under FPM and "block forever" under
+TrueAsync, which is a lifetime trap for nobody's benefit: the supervisor needs a command either way, and an alias adds a
+second start path plus a service that the host may already define.
+**Rejected**: ported mezzio-swoole shape as the primary entry, and the alias as a single-worker convenience.
 
 ### D2. Worker bootstrap contract
 

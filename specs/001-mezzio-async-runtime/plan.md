@@ -7,7 +7,7 @@
 ## Summary
 
 Make a Mezzio application run on the TrueAsync HTTP server with zero application changes. The package
-starts through an `async:start` launcher (a CLI-only `RequestHandlerRunnerInterface` override is an undecided option), builds `TrueAsync\HttpServerConfig` from a
+starts through an `async:start` launcher, which is the only entry, and builds `TrueAsync\HttpServerConfig` from a
 validated `ConfigProvider::HTTP_SERVER` config section, bridges the extension request and response to PSR-7, boots the
 application inside each worker thread from the Mezzio skeleton files, and registers `async:*` Symfony
 commands under `webware-console`'s config key. The existing exploratory code is replaced; its Http mappers
@@ -18,7 +18,7 @@ and configurator split are reviewed and kept where sound. Research and the mezzi
 
 **Language/Version**: PHP `^8.6` (extension floor), `config.platform.php` `8.6.0`
 
-**Primary Dependencies**: `ext-true_async`, `ext-true_async_server`, `mezzio/mezzio` (runtime peer, not required), `laminas/laminas-diactoros` ^3.10, `psr/container`, `psr/http-message`, `psr/http-server-handler`, `webware/webware-event`, `symfony/console` ^7.4 || ^8.0, `php-standard-library/psl` for config typing. `laminas/laminas-httphandlerrunner` is added only if T041 keeps the optional runner
+**Primary Dependencies**: `ext-true_async`, `ext-true_async_server`, `mezzio/mezzio` (runtime peer, not required), `laminas/laminas-diactoros` ^3.10, `psr/container`, `psr/http-message`, `psr/http-server-handler`, `psr/http-server-middleware`, `webware/webware-event`, `symfony/console` ^7.4 || ^8.0, `php-standard-library/psl` for config typing. `laminas/laminas-httphandlerrunner` is not required: there is no runner override (see research D1)
 
 **Storage**: N/A (a pid file under a configurable runtime directory)
 
@@ -39,7 +39,7 @@ and configurator split are reviewed and kept where sound. Research and the mezzi
 | Principle | Status | How the plan satisfies it |
 |---|---|---|
 | Shared principles (`webware-tools`) | Gap, planned | The package is only partly aligned (no `compose.yml`, `infection.json5.dist`, `codecov.yml`, `renovate.json`, `phpbench.json.dist`, baselines, `.editorconfig`, `bin/mago.bat`, `.github/copilot-instructions.md`, and no `test-coverage` or `mutation-test` scripts). T001 closes it. Container work is US9 (T043 to T045). The two departures (PHP `^8.6` only, Docker/Compose/`wslc` parity) are listed in the constitution |
-| I Mezzio-idiomatic transparency | Pass | Launcher-first entry, the host wires nothing, the runner replacement is a deferred option (T041). Skeleton-default worker bootstrap, no host interface, no app code |
+| I Mezzio-idiomatic transparency | Pass | Launcher-first entry, the host wires nothing, no runner replacement (research D1). Skeleton-default worker bootstrap, no host interface, no app code |
 | II Extension owns the network | Pass | Static, TLS, compression, proxies, reload and access log all delegated through `HttpServerConfig`, `StaticHandler` and log sinks. Extension types sit behind interfaces, and integration tests assert the extension is loaded (T002a) |
 | III Console via webware-console | Pass | `Console\` commands registered under `ConsoleInterface::class`, no laminas-cli |
 | IV Per-request isolation | Pass, provisional | `Isolation\` namespace and `StatefulServiceInterface`, documented unsafe idioms. The mechanism is revisited when a real service needs it (FR-012) |
@@ -104,9 +104,8 @@ src/
 |   |-- PidFile.php
 |   `-- Signaller.php
 |-- Launcher/
-|   |-- ServerLauncher.php              # config, bootloader, signals, start(); shared by all entries
+|   |-- ServerLauncher.php              # config, bootloader, signals, start(); the only entry
 |   `-- Container/ServerLauncherFactory.php
-|   # Runner/AsyncRequestHandlerRunner.php is optional, decided at T041
 `-- Server/
     |-- ServerAdapterInterface.php      # create, addHandler, addStatic, start, stop, reload
     |-- TrueAsyncServerAdapter.php      # the only class that news up HttpServer
