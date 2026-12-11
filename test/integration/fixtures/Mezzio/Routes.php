@@ -25,5 +25,12 @@ final readonly class Routes
         $app->get('/cookies', MultiCookieHandler::class, 'cookies');
         $app->post('/form', FormHandler::class, 'form');
         $app->get('/redirect', RedirectHandler::class, 'redirect');
+        $app->get(
+            '/stamped',
+            [FirstStampMiddleware::class, SecondStampMiddleware::class, StampHandler::class],
+            'stamped',
+        );
+        $app->get('/guarded', [GuardMiddleware::class, StampHandler::class], 'guarded');
+        $app->get('/user/{id:\d+}', StampHandler::class, 'user');
     }
 }

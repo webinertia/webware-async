@@ -76,7 +76,7 @@ final readonly class HttpProbe
         set_error_handler(static fn(): bool => true);
 
         try {
-            for ($attempt = 0; $attempt < 100; ++$attempt) {
+            for ($attempt = 0; $attempt < 300; ++$attempt) {
                 $socket = fsockopen('127.0.0.1', $this->port);
                 if (false !== $socket) {
                     fclose($socket);
