@@ -69,11 +69,62 @@ services:
       # Windows) so downloads survive container rebuilds. It is only a cache
       # - the developer's real artifacts all live on the host.
       - composer-cache:/tmp/composer-cache
+      # Development PHP settings: php-dev.ini is mounted, never baked in, so the
+      # Dockerfile stays a copy of the preset artifact.
+      - ./docker/php-dev.ini:/etc/php.d/zz-webware-dev.ini:ro
     # Uncomment when the package's tests need MySQL (see the `mysql` service
     # below). Ensures the database is ready before the shell attaches.
     # depends_on:
     #   mysql:
     #     condition: service_healthy
+    working_dir: /app
+
+
+  # -------------------------------------------------------------------------
+  # The fixture application, served by the package launcher.
+  #
+  # `docker compose --profile server up server` starts the integration fixture
+  # app on http://127.0.0.1:8080, which is the quickest way to poke a running
+  # async server without an application of your own. The command is the one a
+  # deployment uses, and SIGTERM is what the launcher drains on.
+  # -------------------------------------------------------------------------
+  server:
+    profiles: ["server"]
+    build:
+      context: .
+      args:
+        PHP_VERSION: "8.6.0"
+        BASE_IMAGE: "trueasync/php-true-async:1.1.0-php8.6"
+        REQUIRED_EXTENSIONS: "intl pcntl zip true_async true_async_server"
+    command: ["php", "../Mezzio/async.php", "async:start", "--port=8080"]
+    stop_signal: SIGTERM
+    stop_grace_period: 20s
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - .:/app
+      - ./docker/php-dev.ini:/etc/php.d/zz-webware-dev.ini:ro
+    working_dir: /app/test/integration/fixtures/skeleton
+
+  # -------------------------------------------------------------------------
+  # The integration suite, in the image that has the extensions.
+  #
+  # `docker compose --profile integration run --rm integration` runs the suite
+  # against the mounted working tree, so the code under test is the code you are
+  # editing. This is the container equivalent of `composer test-integration`.
+  # -------------------------------------------------------------------------
+  integration:
+    profiles: ["integration"]
+    build:
+      context: .
+      args:
+        PHP_VERSION: "8.6.0"
+        BASE_IMAGE: "trueasync/php-true-async:1.1.0-php8.6"
+        REQUIRED_EXTENSIONS: "intl pcntl zip true_async true_async_server"
+    command: ["composer", "test-integration"]
+    volumes:
+      - .:/app
+      - ./docker/php-dev.ini:/etc/php.d/zz-webware-dev.ini:ro
     working_dir: /app
 
   # -------------------------------------------------------------------------

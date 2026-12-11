@@ -73,6 +73,42 @@ wslc run --rm -v "C:\path\to\app:/app" -w /app -p 8080:8080 app:latest
 wslc ps
 ```
 
+## The services in this repository
+
+`compose.yml` carries three services. Only `tooling` starts by default, so `docker compose up -d` keeps its old meaning;
+the other two are behind profiles.
+
+| Service | Profile | What it does |
+|---|---|---|
+| `tooling` | none | `sleep infinity`, for `docker compose exec tooling ...` |
+| `server` | `server` | runs the integration fixture app through the launcher, on `127.0.0.1:8080` |
+| `integration` | `integration` | runs `composer test-integration` against the mounted working tree |
+
+```bash
+docker compose --profile server up server
+docker compose --profile integration run --rm integration
+```
+
+`server` is the honest smoke test of this package: the command is the one a deployment uses, `SIGTERM` is set so the
+launcher drains, and the app it serves is the fixture the integration suite uses. On a machine where containers run on
+`wslc`, the equivalent is `wslc run` with the same command and mount.
+
+## The PHP ini the runtime reads
+
+The TrueAsync base image scans `/etc/php.d`, not the official image's `/usr/local/etc/php/conf.d`. An ini file dropped
+into the latter is silently ignored, which looks exactly like an ini whose settings do not take:
+
+```bash
+# mounts docker/php-dev.ini where this image actually looks
+-v ./docker/php-dev.ini:/etc/php.d/zz-webware-dev.ini:ro
+```
+
+`docker/php-dev.ini` sets error display, a larger memory limit and `opcache.validate_timestamps=1`, which hot reload
+needs and the base image ships turned off. It is mounted rather than baked in, so the aligned `Dockerfile` stays a copy
+of the preset artifact with only the two build argument deviations.
+
+BYO images differ: check `php -i | grep 'Scan this dir'` and put the file where that build looks.
+
 ## Running as root, and bind mounts
 
 - **Root is fine for development, not for production.** The server writes one file, the pid file. Give that directory to
@@ -80,6 +116,16 @@ wslc ps
 - **A bind mount on Windows is a virtiofs mount.** It works, but two things follow: file watching inside the container
   does not see host-side edits, and file I/O is slower than a native volume. For hot reload, edit inside the container
   or use `async:reload`. For dependency trees, a named volume is much faster than a bind mount.
+
+## Relocating a deployment
+
+If the application caches its merged configuration, the cache carries absolute paths from wherever it was generated: a
+template map pointing at `/workspace/...` will 500 on the first request after the tree moves, with the failure naming a
+file that does not exist. Clear the cache when relocating, or leave it out of the image:
+
+```bash
+rm -f data/cache/config-cache.php
+```
 
 ## Multiple replicas
 
