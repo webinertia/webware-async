@@ -71,7 +71,6 @@ final class ServerConfigValidatorTest extends TestCase
         yield 'tls missing key' => [[ConfigProvider::TLS => ['certificate' => 'c.pem']]];
         yield 'zero stream threshold' => [[ConfigProvider::STREAM_THRESHOLD => 0]];
         yield 'empty pid file' => [[ConfigProvider::PID_FILE => '']];
-        yield 'reset not a map' => [[ConfigProvider::RESET => ['a']]];
         yield 'unknown key' => [['surprise' => true]];
     }
 

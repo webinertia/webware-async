@@ -57,7 +57,6 @@ no config object of its own.
     'stream_threshold'       => 1_048_576,   // known-size bodies at or below use buffered mode, others stream
     'bootstrap'              => ['autoload' => null, 'container' => null, 'pipeline' => null, 'routes' => null],   // standard Mezzio files only; routes is optional because route providers are applied by the container
     'pid_file'               => 'data/async/server.pid',
-    'reset'                  => [],       // service id => method name (default resetState), for classes that cannot implement StatefulServiceInterface
     'log'                    => ['severity' => 'warn', 'sinks' => []],  // no sinks means one stderr sink with the pretty format. Severity is off, debug, info, warn or error (the extension's LogSeverity). Sinks are stderr, stdout or file only: no streams under a pool
 ],
 ```

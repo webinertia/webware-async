@@ -45,6 +45,24 @@ Measured on a 16 CPU host with the `mezzio-true-async` demo application:
 - A pool is opt-in on purpose: doubling the workers doubles the container builds, and most applications do not need it.
 - `auto` is convenient on a dedicated host and a trap in a shared container. Pair it with `max_workers`.
 
+## State between requests
+
+A worker builds one container and keeps it for the life of the process. That is the point of a long running server: the
+container, the routes and the compiled code are paid for once, not per request. It also means a service outlives the
+request that first used it.
+
+- **Keep services stateless.** Handlers, middleware, repositories, clients: anything that holds per-request data in a
+  property will hand that data to the next request.
+- **Request data belongs in the request.** PSR-7 attributes, the parsed body, the query string. They die with the
+  request.
+- **A service that must cache per-request state** has to clear it itself, at the end of the response, or be built
+  per-request instead of shared.
+
+There is no reset mechanism in v1, and no configuration key that pretends to be one. A `StateManager` is planned for the
+first concrete service that needs it: a service would opt in by implementing a `resetState(): void` contract, the same
+shape `Laminas\View\Helper\StatefulHelperInterface` uses, and the manager would reset the services it knows about after
+each response. Until such a service is met, keeping services stateless is the rule.
+
 ## What a worker owns
 
 Each worker builds: the container, the `Mezzio\Application`, the pipeline and the routes. A lifecycle event,

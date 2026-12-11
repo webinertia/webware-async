@@ -97,7 +97,6 @@ final readonly class ServerConfigSchema
             ConfigProvider::STREAM_THRESHOLD       => Type\positive_int(),
             ConfigProvider::BOOTSTRAP              => self::bootstrap(),
             ConfigProvider::PID_FILE               => Type\non_empty_string(),
-            ConfigProvider::RESET                  => Type\dict(Type\non_empty_string(), Type\non_empty_string()),
             ConfigProvider::LOG                    => Type\shape([
                 'severity' => $severity,
                 'sinks'    => Type\vec(Type\shape([

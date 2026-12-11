@@ -17,6 +17,13 @@ extension does not want.
 | `ExtendedServerInterface` | `Server\ServerAdapterInterface` |
 | Manual `start()` call in `public/index.php` | `php vendor/bin/webware async:start` |
 
+## Removed in this line of the package
+
+- **The `reset` configuration key.** It was accepted and validated but never applied, so it advertised behaviour the
+  package did not have. A configuration carrying it now fails validation, which is deliberate: an unknown key is a
+  mistake worth hearing about. Request isolation is not in v1; the rule until it is, is that services stay stateless,
+  and the planned seam is a `StateManager` over services that implement a `resetState()` contract.
+
 ## Migration
 
 1. Remove the initializer from `public/index.php`, or delete the file's async branch. The server starts from the

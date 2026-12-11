@@ -43,7 +43,6 @@ below are that documented default.
 | `stream_threshold` | `1048576` | a body of known size up to this is buffered, larger is streamed |
 | `bootstrap` | skeleton files | `autoload`, `container`, `pipeline`, `routes` |
 | `pid_file` | `data/async/server.pid` | see [commands.md](commands.md) |
-| `reset` | `[]` | accepted and validated, not applied in v1 |
 | `log` | `severity: warn`, no sinks | see below |
 
 ## Listeners

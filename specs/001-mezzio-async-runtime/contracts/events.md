@@ -39,9 +39,11 @@ interface StatefulServiceInterface
 
 - A shared service that implements `StatefulServiceInterface` and was obtained during a request is reset after that
   request's response is emitted, then forgotten, mirroring `HelperPluginManager::resetState()`.
-- For a class that cannot implement the interface (a vendor class), a `ConfigProvider::HTTP_SERVER => [ConfigProvider::RESET => ...]` map of
-  `service id => method name` is the PROVISIONAL fallback (method defaults to `resetState`). It is not confirmed and
-  may be dropped or reshaped when the first real service shows the right seam.
+- The mechanism is a `StateManager`, not a configuration map. Owner direction 2026-12-10: a plugin manager is a
+  container, so any service whose state has to be cleared can be managed by that manager through the contract, exactly
+  as `HelperPluginManager` manages the stateful helpers it hands out. The configured `service id => method name`
+  fallback and the `reset` configuration key are REMOVED: a key that is validated and never applied is worse than no
+  key. The manager is built for the first concrete service that needs it.
 - Laminas View helpers need nothing: `View::render()` already calls the helper plugin manager's `resetState()`.
 - Request-affine data goes in the extension's `Async\request_context()`, shared across the request's coroutine
   tree. Two concurrent requests never observe each other's keys. It returns `null` if `setRequestScope(false)`

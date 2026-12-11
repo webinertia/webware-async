@@ -12,7 +12,7 @@ a ready `TrueAsync\HttpServerConfig`. There is no package-side config object and
 `ConfigurationException`. There are no silent fallbacks.
 
 Settings that are not `HttpServerConfig` setters (`bootstrap`, `pid_file`, `stream_threshold`, `reset`) sit in the same
-array under constants on `ConfigProvider` (`BOOTSTRAP`, `PID_FILE`, `STREAM_THRESHOLD`, `RESET`). The factory skips them
+array under constants on `ConfigProvider` (`BOOTSTRAP`, `PID_FILE`, `STREAM_THRESHOLD`). The factory skips them
 when configuring the server. Whether they later move under their own interfaces is decided once the classes are laid out.
 
 | Key | Type | Default | Validation |
