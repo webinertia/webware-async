@@ -20,6 +20,9 @@ final readonly class Routes
         $app->get('/status', StatusHandler::class, 'status');
         $app->get('/broken-stream', BrokenStreamHandler::class, 'broken-stream');
         $app->get('/echo', EchoTokenHandler::class, 'echo');
+        $app->get('/describe', RequestDescriptionHandler::class, 'describe');
+        $app->post('/describe', RequestDescriptionHandler::class, 'describe-post');
+        $app->get('/cookies', MultiCookieHandler::class, 'cookies');
         $app->post('/form', FormHandler::class, 'form');
         $app->get('/redirect', RedirectHandler::class, 'redirect');
     }
