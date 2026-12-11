@@ -46,7 +46,6 @@ added to it.
 
 ## Stopping
 
-
 Ctrl+C in the terminal where the server runs is the normal stop, and it is graceful: `SIGINT` is caught, the listeners
 close, the request in flight completes, and the process exits 0. `SIGTERM` and `SIGQUIT` do the same, which covers
 `docker stop`, `wslc stop` and signals from a supervisor.
