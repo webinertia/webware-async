@@ -236,7 +236,7 @@ who builds an image from the written requirements alone gets a server that passe
 
 ### Measurable Outcomes
 
-- **SC-001**: Starting from an unmodified Mezzio skeleton, adoption needs 0 application file edits and at most 1 composer command.
+- **SC-001**: Starting from an unmodified Mezzio skeleton, adoption needs 0 application file edits and at most 1 composer command. Met on a real application: `mezzio-true-async` installs the package from Packagist, registers the provider in `config/config.php`, and runs under the launcher with no `http-server` configuration (evidence in T039).
 - **SC-002**: A functional smoke suite shipped with the fixture apps (a routed page, a 404, a redirect, a POST with a form body, a file upload, a cookie round trip) produces the same status, headers that matter and body under the PHP built-in server and under the async server.
 - **SC-003**: Throughput under a pool (`workers = auto`) is measured against the same application under one php-fpm worker. The scenario, hardware and container limits are fixed in `benchmarks/README.md` by T038 before any number is claimed, and the script ships in `benchmarks/`.
 - **SC-004**: A handler that throws or hits a fatal error does not stop the server: the next request is answered (the extension's bailout firewall, shown in its own pool tests), checked by an integration test in this package.
