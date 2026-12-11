@@ -50,18 +50,20 @@ final readonly class ContainerBuilder
                     'invokables' => [WorkerIdentity::class => WorkerIdentity::class],
                     'factories' =>
                         [
-                            PingHandler::class            => ReflectionBasedAbstractFactory::class,
-                            RecordingErrorListener::class => ReflectionBasedAbstractFactory::class,
-                            SlowHandler::class            => ReflectionBasedAbstractFactory::class,
-                            ThrowingHandler::class        => ReflectionBasedAbstractFactory::class,
-                            FatalHandler::class           => ReflectionBasedAbstractFactory::class,
-                            StatusHandler::class          => ReflectionBasedAbstractFactory::class,
-                            BrokenStreamHandler::class    => ReflectionBasedAbstractFactory::class,
-                            EchoTokenHandler::class       => ReflectionBasedAbstractFactory::class,
-                            RecordingListener::class      => ReflectionBasedAbstractFactory::class,
-                            EventDispatcher::class        => ReflectionBasedAbstractFactory::class,
-                            FormHandler::class            => ReflectionBasedAbstractFactory::class,
-                            RedirectHandler::class        => ReflectionBasedAbstractFactory::class,
+                            PingHandler::class               => ReflectionBasedAbstractFactory::class,
+                            RecordingErrorListener::class    => ReflectionBasedAbstractFactory::class,
+                            SlowHandler::class               => ReflectionBasedAbstractFactory::class,
+                            ThrowingHandler::class           => ReflectionBasedAbstractFactory::class,
+                            FatalHandler::class              => ReflectionBasedAbstractFactory::class,
+                            StatusHandler::class             => ReflectionBasedAbstractFactory::class,
+                            BrokenStreamHandler::class       => ReflectionBasedAbstractFactory::class,
+                            EchoTokenHandler::class          => ReflectionBasedAbstractFactory::class,
+                            RequestDescriptionHandler::class => ReflectionBasedAbstractFactory::class,
+                            MultiCookieHandler::class        => ReflectionBasedAbstractFactory::class,
+                            RecordingListener::class         => ReflectionBasedAbstractFactory::class,
+                            EventDispatcher::class           => ReflectionBasedAbstractFactory::class,
+                            FormHandler::class               => ReflectionBasedAbstractFactory::class,
+                            RedirectHandler::class           => ReflectionBasedAbstractFactory::class,
                         ]
                             + (
                                 false === getenv('ASYNC_WITHOUT_DISCONNECT_HANDLER')

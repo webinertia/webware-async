@@ -14,6 +14,7 @@ use function preg_match;
 use function restore_error_handler;
 use function set_error_handler;
 use function sprintf;
+use function str_contains;
 use function stream_context_create;
 use function usleep;
 
@@ -32,7 +33,7 @@ final readonly class HttpProbe
      */
     public function request(string $path, string $method = 'GET', ?string $content = null, string $headers = ''): array
     {
-        if ('POST' === $method) {
+        if ('POST' === $method && ! str_contains($headers, 'Content-Type')) {
             $headers .= "Content-Type: application/x-www-form-urlencoded\r\n";
         }
 
