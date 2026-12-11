@@ -62,6 +62,7 @@ There is no reset mechanism in v1, and no configuration key that pretends to be 
 first concrete service that needs it: a service would opt in by implementing a `resetState(): void` contract, the same
 shape `Laminas\View\Helper\StatefulHelperInterface` uses, and the manager would reset the services it knows about after
 each response. Until such a service is met, keeping services stateless is the rule.
+
 ## What a worker owns
 
 Each worker builds: the container, the `Mezzio\Application`, the pipeline and the routes. A lifecycle event,
