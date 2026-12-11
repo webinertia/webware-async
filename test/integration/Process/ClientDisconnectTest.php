@@ -9,8 +9,8 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use TrueAsync\HttpException;
-use Webware\Async\Http\ClientDisconnectErrorHandler;
 use Webware\Async\Http\ClientDisconnectHandler;
+use Webware\Async\Http\ErrorHandler;
 use WebwareTestIntegration\Async\ServerProcess;
 
 use function explode;
@@ -32,7 +32,7 @@ use const PHP_BINARY;
 /**
  * A client that walks away must not look like an application error, and a real error must still be reported.
  */
-#[CoversClass(ClientDisconnectErrorHandler::class)]
+#[CoversClass(ErrorHandler::class)]
 #[CoversClass(ClientDisconnectHandler::class)]
 final class ClientDisconnectTest extends TestCase
 {
@@ -64,7 +64,7 @@ final class ClientDisconnectTest extends TestCase
     }
 
     #[Test]
-    public function withoutTheDecoratorTheDisconnectIsReported(): void
+    public function withoutTheReplacementTheDisconnectIsReported(): void
     {
         $this->start(
             extra: ['ASYNC_WITHOUT_DISCONNECT_HANDLER' => '1'],

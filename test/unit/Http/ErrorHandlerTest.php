@@ -7,17 +7,17 @@ namespace WebwareTest\Async\Http;
 use Laminas\Diactoros\ResponseFactory;
 use Laminas\Diactoros\ServerRequest;
 use Laminas\Diactoros\Uri;
-use Laminas\Stratigility\Middleware\ErrorHandler;
+use Laminas\Stratigility\Middleware\ErrorHandler as StratigilityErrorHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Throwable;
-use Webware\Async\Http\ClientDisconnectErrorHandler;
 use Webware\Async\Http\ClientDisconnectHandler;
+use Webware\Async\Http\ErrorHandler;
 
-#[CoversClass(ClientDisconnectErrorHandler::class)]
+#[CoversClass(ErrorHandler::class)]
 #[CoversClass(ClientDisconnectHandler::class)]
-final class ClientDisconnectErrorHandlerTest extends TestCase
+final class ErrorHandlerTest extends TestCase
 {
     #[Test]
     public function anApplicationErrorIsStillReportedToAnAttachedListener(): void
@@ -67,9 +67,9 @@ final class ClientDisconnectErrorHandlerTest extends TestCase
         static::assertSame('{"handled":true}', (string) $response->getBody());
     }
 
-    private function errorHandler(): ClientDisconnectErrorHandler
+    private function errorHandler(): ErrorHandler
     {
-        return new ClientDisconnectErrorHandler(new ErrorHandler(new ResponseFactory()));
+        return new ErrorHandler(new StratigilityErrorHandler(new ResponseFactory()));
     }
 
     private function request(): ServerRequest

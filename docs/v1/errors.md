@@ -19,7 +19,7 @@ When a client disconnects, the extension cancels the handler coroutine with `Tru
 application's error listeners, where it looks like a bug: error rates rise, alerting fires, and nothing is wrong with
 the code.
 
-The package replaces the `ErrorHandler` service with `Http\ClientDisconnectErrorHandler`. It:
+The package replaces the `ErrorHandler` service with `Http\ErrorHandler`. It:
 
 - builds the error handler Mezzio builds, with the application's response generator when one is registered;
 - forwards `attachListener()` to that handler, so listeners attach exactly as before;

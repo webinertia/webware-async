@@ -159,7 +159,7 @@ which `webware-event` aliases but does not factory, and attach listeners through
 The extension cancels the handler coroutine with a 499 when a client disconnects, and Stratigility's `ErrorHandler`
 catches every throwable, so a disconnect would be reported to the application's error listeners as if it were a bug.
 
-The package replaces the error handler service with `Http\ClientDisconnectErrorHandler`: a disconnect is answered with an
+The package replaces the error handler service with `Http\ErrorHandler`: a disconnect is answered with an
 empty 499 and never reaches the listeners, while every other throwable is reported exactly as before, with the
 application's own error response.
 
