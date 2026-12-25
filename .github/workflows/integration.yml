@@ -14,7 +14,7 @@ jobs:
     name: Integration (TrueAsync)
     runs-on: ubuntu-latest
     container:
-      image: trueasync/php-true-async:1.1.0-php8.6
+      image: trueasync/php-true-async:1.2.4-php8.6
     steps:
       # git must exist before checkout, otherwise the action downloads an archive and the
       # export-ignore rules in .gitattributes drop test/ and the PHPUnit config.

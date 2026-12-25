@@ -23,10 +23,10 @@ ARG PHP_VERSION=8.6.0
 # exactly as before. A package that needs a PHP build the official image does
 # not provide (for example one carrying extra extensions) sets BASE_IMAGE to an
 # apt-based image of its own. See "Custom PHP base images" in the preset README.
-ARG BASE_IMAGE=trueasync/php-true-async:1.1.0-php8.6
+ARG BASE_IMAGE=trueasync/php-true-async:1.2.4-php8.6
 
 # Composer version (copied from the official composer image at build time).
-ARG COMPOSER_VERSION=2.11.3
+ARG COMPOSER_VERSION=2.11.4
 
 # Named stage so Composer can be copied from it (--from does not support
 # inline variable expansion).

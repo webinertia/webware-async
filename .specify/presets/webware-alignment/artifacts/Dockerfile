@@ -26,7 +26,7 @@ ARG PHP_VERSION=8.6.0
 ARG BASE_IMAGE=php:${PHP_VERSION}-cli
 
 # Composer version (copied from the official composer image at build time).
-ARG COMPOSER_VERSION=2.11.3
+ARG COMPOSER_VERSION=2.11.4
 
 # Named stage so Composer can be copied from it (--from does not support
 # inline variable expansion).
